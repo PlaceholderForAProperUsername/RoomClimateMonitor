@@ -11,3 +11,10 @@ The goal of this project is to practice embedded C++ development using templates
 the BitField (called BitType in this project) concept with template register access functions is adapted and expanded 
 in this project (module rp2040/reg_access). A BitField/BitType describes the bits of a register (position, mask, allowed values, etc.)
 and is used for static error checking, making using the bits safer and less error-prone at compile time.
+
+
+## Clanker Usage Disclosure
+
+(Note: I just think "Clanker" is a funny word for AI, robots, etc. I don't have negative feelings towards clankers.)
+
+Currently, the usage of clankers is limited to creating concept pixel art for the display.
