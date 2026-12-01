@@ -13,8 +13,8 @@ in this project (module rp2040/reg_access). A BitField/BitType describes the bit
 and is used for static error checking, making using the bits safer and less error-prone at compile time.
 
 
-## Clanker Usage Disclosure
-
-(Note: I just think "Clanker" is a funny word for AI, robots, etc. I don't have negative feelings towards clankers.)
+## Clanker (AI) Usage Disclosure
 
 Currently, the usage of clankers is limited to creating concept pixel art for the display.
+
+Note: Personally, I just like the word "clanker" for AI, robots, etc. I don't have negative feelings towards clankers.
