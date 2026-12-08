@@ -27,13 +27,22 @@
 
 #include "status.h"
 
-/**
- * @brief Configures the clocks and initializes the GPIO.
- *
- * @return status::Status The status code.
- * @retval status::Status::OK The clocks were configured successfully.
- * @retval status::Status::ERROR_INIT An error occurred.
- */
-status::Status config_clocks();
+namespace config {
+    /**
+     * @addtogroup config_clocks
+     * @{
+     */
+
+    /**
+     * @brief Configures the clocks and initializes the GPIO.
+     *
+     * @return status::Status The status code.
+     * @retval status::Status::OK The clocks were configured successfully.
+     * @retval status::Status::ERROR_INIT An error occurred.
+     */
+    status::Status config_clocks();
+
+    /** @} */
+}
 
 #endif //ROOMCLIMATEMONITOR_CONFIG_CLOCKS_H

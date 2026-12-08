@@ -1,0 +1,1 @@
+@defgroup config The configuration of the RP2040

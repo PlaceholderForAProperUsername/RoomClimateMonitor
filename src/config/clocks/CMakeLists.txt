@@ -1,4 +1,4 @@
-set(TARGET "Config_System")
+set(TARGET "Config_Clocks")
 
 add_library(${TARGET} OBJECT)
 

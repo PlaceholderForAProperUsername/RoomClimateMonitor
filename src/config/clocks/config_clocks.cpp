@@ -28,25 +28,34 @@
 #include "rp2040/system/xosc.h"
 #include "rp2040/system/pll.h"
 
-status::Status config_clocks() {
-    rp2040::system::xosc::XOSC::enable();
-    constexpr rp2040::system::clocks::Ref::Config ref_conf {rp2040::system::clocks::Ref::Src::xosc, 12'000'000};
-    rp2040::system::clocks::Ref::Clock::get_instance().configure<ref_conf>();
-    // sets the system clock to the reference clock to have the system clock in a properly configured state in case of a software reset
-    // otherwise the system clock may still be set to pll_sys, which would lock the system up when configuring pll_sys
-    constexpr rp2040::system::clocks::Sys::Config sys_ref_conf {rp2040::system::clocks::Sys::Src::clk_ref, 12'000'000};
-    rp2040::system::clocks::Sys::Clock::get_instance().configure<sys_ref_conf>();
+namespace config {
+    /**
+     * @addtogroup config_clocks
+     * @{
+     */
 
-    rp2040::system::pll::PllSys::get_instance().init();
-    constexpr rp2040::system::pll::PllConfigType config {1U, 6U, 2U, 125U};
-    if (!rp2040::system::pll::PllSys::get_instance().set_frequency<config>().has_value()) {
-        return status::Status::ERROR_INIT;
+    status::Status config_clocks() {
+        rp2040::system::xosc::XOSC::enable();
+        constexpr rp2040::system::clocks::Ref::Config ref_conf {rp2040::system::clocks::Ref::Src::xosc, 12'000'000};
+        rp2040::system::clocks::Ref::Clock::get_instance().configure<ref_conf>();
+        // sets the system clock to the reference clock to have the system clock in a properly configured state in case of a software reset
+        // otherwise the system clock may still be set to pll_sys, which would lock the system up when configuring pll_sys
+        constexpr rp2040::system::clocks::Sys::Config sys_ref_conf {rp2040::system::clocks::Sys::Src::clk_ref, 12'000'000};
+        rp2040::system::clocks::Sys::Clock::get_instance().configure<sys_ref_conf>();
+
+        rp2040::system::pll::PllSys::get_instance().init();
+        constexpr rp2040::system::pll::PllConfigType config {1U, 6U, 2U, 125U};
+        if (!rp2040::system::pll::PllSys::get_instance().set_frequency<config>().has_value()) {
+            return status::Status::ERROR_INIT;
+        }
+        constexpr rp2040::system::clocks::Sys::Config sys_pll_conf {rp2040::system::clocks::Sys::Src::pll_sys, 125'000'000};
+        rp2040::system::clocks::Sys::Clock::get_instance().configure<sys_pll_conf>();
+
+        constexpr rp2040::system::clocks::Peri::Config peri_conf {rp2040::system::clocks::Peri::Src::clk_sys, 125'000'000};
+        rp2040::system::clocks::Peri::Clock::get_instance().configure<peri_conf>();
+
+        return status::Status::OK;
     }
-    constexpr rp2040::system::clocks::Sys::Config sys_pll_conf {rp2040::system::clocks::Sys::Src::pll_sys, 125'000'000};
-    rp2040::system::clocks::Sys::Clock::get_instance().configure<sys_pll_conf>();
 
-    constexpr rp2040::system::clocks::Peri::Config peri_conf {rp2040::system::clocks::Peri::Src::clk_sys, 125'000'000};
-    rp2040::system::clocks::Peri::Clock::get_instance().configure<peri_conf>();
-
-    return status::Status::OK;
+    /** @} */
 }
