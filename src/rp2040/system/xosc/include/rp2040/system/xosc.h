@@ -1,6 +1,6 @@
 /**
  * @file xosc.h
- * @brief Definition of the crystal oscillator (XOSC) object.
+ * @brief The crystal oscillator (XOSC) object.
  * @author Thorsten Hoffmeister
  * @version 0.1
  * @date 15.06.2026
@@ -25,7 +25,6 @@
 #ifndef RP2040_SYSTEM_XOSC_H
 #define RP2040_SYSTEM_XOSC_H
 
-#include <bitset>
 #include <cstdint>
 #include <expected>
 
@@ -39,7 +38,7 @@ namespace rp2040::system::xosc {
      */
 
     /**
-     * @brief Object to control the crystal oscillator (XOSC) as a Singleton.
+     * @brief Object to control the crystal oscillator (XOSC).
      *
      * @tparam xosc_addr The address of the XOSC.
      */
@@ -49,20 +48,13 @@ namespace rp2040::system::xosc {
 
     public:
         /**
-         * @brief Gets the XOSC instance.
-         *
-         * @return XOSC& The instance of the XOSC object.
-         */
-        static XoscType& get_instance();
-
-        /**
-         * @brief Initializes the XOSC.
+         * @brief Enables the XOSC.
          *
          * @pre None
          *
          * @post The XOSC is enabled.
          */
-        void init();
+        static void enable();
 
         /**
          * @brief Disables the XOSC.
@@ -71,7 +63,7 @@ namespace rp2040::system::xosc {
          *
          * @post The XOSC is disabled.
          */
-        void deinit();
+        static void disable();
 
         /**
          * @brief Pauses the XOSC.
@@ -83,7 +75,7 @@ namespace rp2040::system::xosc {
          *
          * @see wake
          */
-        void pause();
+        static void pause();
 
         /**
          * @brief Wakes up the XOSC.
@@ -94,7 +86,14 @@ namespace rp2040::system::xosc {
          *
          * @see pause
          */
-        void wake();
+        static void wake();
+
+        /**
+         * @brief Checks if the XOSC is running.
+         *
+         * @return A boolean indicating if the XOSC is running (true) or not (false).
+         */
+        static bool is_running();
 
         /**
          * @brief Gets the frequency of the XOSC.
@@ -102,9 +101,11 @@ namespace rp2040::system::xosc {
          * @return The frequency at which the XOSC runs or an error code.
          * @retval unsigned int The frequency of the XOSC in Hz.
          * @retval ERROR_INIT The frequency is not initialized. @see init
-         * @retval ERROR_RESOURCE The XOSC is paused and thus unavailable. @see wake
          */
-        std::expected<unsigned int, status::Status> get_frequency();
+        static std::expected<unsigned int, status::Status> get_frequency();
+
+        XoscType() = delete;
+        ~XoscType() = delete;
 
     private:
         using xosc_regs = XoscRegMapType<xosc_addr>; /**< @brief The register map. */
@@ -113,22 +114,6 @@ namespace rp2040::system::xosc {
         using dormant_r = xosc_regs::Dormant; /**< @brief Alias for the dormant register. */
         using startup_r = xosc_regs::Startup; /**< @brief Alias for the startup register. */
         using count_r = xosc_regs::Count; /**< @brief Alias for the count register. */
-
-        XoscType() : m_flags(0) {};
-
-
-        /**
-         * @brief Status flags of the XOSC
-         *
-         * The value correspond to the bit position in @ref m_flags
-         */
-        enum class Flags : std::uint32_t {
-            is_enabled = 0, /**< @brief Flag to indicate if the XOSC is enabled. @see init @see deinit */
-            is_paused, /**< @brief Flag to indicate if the XOSC is paused. @see pause @see wake */
-            number_of_flags /**< @brief Helper entry to get the number of flags. */
-        };
-
-        std::bitset<static_cast<std::size_t>(Flags::number_of_flags)> m_flags; /**< @brief The status flags of the XOSC. @see Flags */
 
         static constexpr unsigned int m_frequency_hz = 12'000'000U; /**< @brief The frequency of the RP2040's XOSC. */
     };

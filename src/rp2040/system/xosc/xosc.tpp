@@ -29,16 +29,12 @@
 
 namespace rp2040::system::xosc {
     template<std::uintptr_t xosc_addr>
-    XoscType<xosc_addr>& XoscType<xosc_addr>::get_instance() {
-        static XoscType<xosc_addr> instance;
-        return instance;
-    }
-
-    template<std::uintptr_t xosc_addr>
-    void XoscType<xosc_addr>::init() {
-        if (this->m_flags.test(static_cast<std::uint32_t>(Flags::is_enabled))) {
+    void XoscType<xosc_addr>::enable() {
+        // The XOSC is already enabled
+        if (XoscType::is_running()) {
             return;
         }
+
         ctrl_r::FreqRange::Bits::set(ctrl_r::FreqRange::Value::range_1_15_mhz);
 
         startup_r::template Delay<>::Bits::set(startup_r::template Delay<>::Value::val);
@@ -47,46 +43,33 @@ namespace rp2040::system::xosc {
 
         /* Wait until the crystal oscillator is running and stable */
         while (status_r::Enabled::Bits::get_value() != static_cast<status_r::status_reg::RegType>(status_r::Enabled::Value::enabled)) {}
-
-        this->m_flags.set(static_cast<std::uint32_t>(Flags::is_enabled));
     }
 
     template<std::uintptr_t xosc_addr>
-    void XoscType<xosc_addr>::deinit() {
+    void XoscType<xosc_addr>::disable() {
         ctrl_r::Enable::Bits::set(ctrl_r::Enable::Value::disable);
-
-        this->m_flags.reset(static_cast<std::uint32_t>(Flags::is_enabled));
     }
 
     template<std::uintptr_t xosc_addr>
     void XoscType<xosc_addr>::pause() {
-        if (this->m_flags.test(static_cast<std::uint32_t>(Flags::is_paused))) {
-            return;
-        }
         dormant_r::DormantWake::Bits::set(ctrl_r::DormantWake::Value::pause);
-
-        this->m_flags.set(static_cast<std::uint32_t>(Flags::is_paused));
     }
 
     template<std::uintptr_t xosc_addr>
     void XoscType<xosc_addr>::wake() {
-        if (!this->m_flags.test(static_cast<std::uint32_t>(Flags::is_paused))) {
-            return;
-        }
         dormant_r::DormantWake::Bits::set(ctrl_r::DormantWake::Value::wake);
+    }
 
-        this->m_flags.reset(static_cast<std::uint32_t>(Flags::is_paused));
+    template<std::uintptr_t xosc_addr>
+    bool XoscType<xosc_addr>::is_running() {
+        return status_r::Stable::Bits::get_value() == static_cast<status_r::status_reg::RegType>(status_r::Stable::Value::stable);
     }
 
     template <std::uintptr_t xosc_addr>
     std::expected<unsigned int, status::Status> XoscType<xosc_addr>::get_frequency() {
-        if (!this->m_flags.test(static_cast<std::uint32_t>(Flags::is_enabled))) {
+        if (!XoscType::is_running()) {
             return std::unexpected(status::Status::ERROR_INIT);
         }
-        if (this->m_flags.test(static_cast<std::uint32_t>(Flags::is_paused))) {
-            return std::unexpected(status::Status::ERROR_RESOURCE);
-        }
-
         return m_frequency_hz;
     }
 
