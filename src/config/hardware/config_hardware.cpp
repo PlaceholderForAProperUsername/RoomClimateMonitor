@@ -30,5 +30,51 @@ namespace config {
      * @{
      */
 
+    int config_hardware() {
+        // configure gpio
+        rp2040::system::gpio::GPIO::get_instance().init();
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().configure_pin_i2c<i2c0::sda>(); status_code != status::Status::OK) {
+            return -1;
+        }
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().configure_pin_i2c<i2c0::scl>(); status_code != status::Status::OK) {
+            return -2;
+        }
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().set_function<st7789::data_command, rp2040::system::gpio::FuncSelect::sio>(); status_code != status::Status::OK) {
+            return -3;
+        }
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().set_function<st7789::chip_select, rp2040::system::gpio::FuncSelect::sio>(); status_code != status::Status::OK) {
+            return -4;
+        }
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().enable_output<st7789::data_command, true>(); status_code != status::Status::OK) {
+            return -5;
+        }
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().enable_output<st7789::chip_select, true>(); status_code != status::Status::OK) {
+            return -6;
+        }
+
+        // configure i2c0
+        rp2040::hardware::i2c::I2C0::get_instance().init();
+        if (const auto status_code = rp2040::hardware::i2c::I2C0::get_instance().configure<i2c0::config>(); status_code != status::Status::OK) {
+            return -7;
+        }
+
+        // configure spi0
+        rp2040::hardware::spi::Spi0::get_instance().init();
+        if (const auto status_code = rp2040::hardware::spi::Spi0::get_instance().configure<spi0::config>(); status_code != status::Status::OK) {
+            return -8;
+        }
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().set_function<spi0::sclk, rp2040::system::gpio::FuncSelect::spi>(); status_code != status::Status::OK) {
+            return -9;
+        }
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().set_function<spi0::mosi, rp2040::system::gpio::FuncSelect::spi>(); status_code != status::Status::OK) {
+            return -10;
+        }
+
+        rp2040::hardware::watchdog::Watchdog::get_instance().start_tick_generator<>();
+        rp2040::hardware::timer::Timer::get_instance().init();
+
+        return 0;
+    }
+
     /** @} */
 }

@@ -27,6 +27,8 @@
 
 #include "rp2040/hardware/i2c.h"
 #include "rp2040/hardware/spi.h"
+#include "rp2040/hardware/timer.h"
+#include "rp2040/hardware/watchdog.h"
 #include "rp2040/system/gpio.h"
 #include "status.h"
 
@@ -37,12 +39,26 @@ namespace config {
      */
 
     /**
+     * @brief Configuration parameters for I2C0.
+     */
+    namespace i2c0 {
+        constexpr auto sda {rp2040::system::gpio::Pins::gpio4};
+        constexpr auto scl {rp2040::system::gpio::Pins::gpio5};
+
+        constexpr rp2040::hardware::i2c::MasterConfig config {
+            rp2040::hardware::i2c::SpeedMode::fast,
+            rp2040::hardware::i2c::AddressMode::addr_7bits,
+            125'000'000
+        };
+    }
+
+    /**
      * @brief Configuration parameters for SPI0.
      */
     namespace spi0 {
         constexpr auto sclk {rp2040::system::gpio::Pins::gpio18};
         constexpr auto mosi {rp2040::system::gpio::Pins::gpio19};
-        
+
         constexpr rp2040::hardware::spi::MasterConfig config {
             rp2040::hardware::spi::DataSize::data_8bits,
             0,
@@ -50,6 +66,31 @@ namespace config {
             rp2040::hardware::spi::FrameFormat::motorola
         };
     }
+
+    /**
+     * @brief Configuration parameters and GPIO pins used by the ST7789 display.
+     */
+    namespace st7789 {
+        constexpr auto data_command {rp2040::system::gpio::Pins::gpio16};
+        constexpr auto chip_select {rp2040::system::gpio::Pins::gpio17};
+        constexpr std::uint16_t width {240U};
+        constexpr std::uint16_t height {240U};
+    }
+
+    /**
+     * @brief Configures the hardware of the RP2040.
+     *
+     * This function configures the following hardware of the RP2040:
+     * - GPIO
+     * - SPI0
+     * - I2C0
+     * - Timer module
+     *
+     * @return int An integer to indicate which operation failed.
+     * @retval 0 No error.
+     * @retval <0 An error occurred. The error is iterated over the operations and thus indicates which operation failed.
+     */
+    int config_hardware();
 
     /** @} */
 }
