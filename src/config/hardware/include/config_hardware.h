@@ -25,11 +25,31 @@
 #ifndef ROOMCLIMATEMONITOR_CONFIG_HARDWARE_H
 #define ROOMCLIMATEMONITOR_CONFIG_HARDWARE_H
 
+#include "rp2040/hardware/i2c.h"
+#include "rp2040/hardware/spi.h"
+#include "rp2040/system/gpio.h"
+#include "status.h"
+
 namespace config {
     /**
      * @addtogroup config_hardware
      * @{
      */
+
+    /**
+     * @brief Configuration parameters for SPI0.
+     */
+    namespace spi0 {
+        constexpr auto sclk {rp2040::system::gpio::Pins::gpio18};
+        constexpr auto mosi {rp2040::system::gpio::Pins::gpio19};
+        
+        constexpr rp2040::hardware::spi::MasterConfig config {
+            rp2040::hardware::spi::DataSize::data_8bits,
+            0,
+            2,
+            rp2040::hardware::spi::FrameFormat::motorola
+        };
+    }
 
     /** @} */
 }
