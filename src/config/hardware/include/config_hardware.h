@@ -30,7 +30,11 @@
 #include "rp2040/hardware/timer.h"
 #include "rp2040/hardware/watchdog.h"
 #include "rp2040/system/gpio.h"
-#include "status.h"
+
+#ifdef DEBUG
+#include "rp2040/hardware/uart.h"
+#endif
+
 
 namespace config {
     /**
@@ -66,6 +70,22 @@ namespace config {
             rp2040::hardware::spi::FrameFormat::motorola
         };
     }
+
+#ifdef DEBUG
+    namespace uart0 {
+        constexpr auto tx {rp2040::system::gpio::Pins::gpio0};
+        constexpr auto rx {rp2040::system::gpio::Pins::gpio1};
+
+        constexpr rp2040::hardware::uart::UartConfig config {
+            115'200,
+            125'000'000,
+            rp2040::hardware::uart::WordLength::eight,
+            rp2040::hardware::uart::Parity::none,
+            rp2040::hardware::uart::StopBits::one,
+            true
+        };
+    }
+#endif
 
     /**
      * @brief Configuration parameters and GPIO pins used by the ST7789 display.

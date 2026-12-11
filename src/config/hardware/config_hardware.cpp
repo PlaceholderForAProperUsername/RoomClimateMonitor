@@ -51,25 +51,40 @@ namespace config {
         if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().enable_output<st7789::chip_select, true>(); status_code != status::Status::OK) {
             return -6;
         }
+#ifdef DEBUG
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().set_function<uart0::tx, rp2040::system::gpio::FuncSelect::uart>(); status_code != status::Status::OK) {
+            return -7;
+        }
+        if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().set_function<uart0::rx, rp2040::system::gpio::FuncSelect::uart>(); status_code != status::Status::OK) {
+            return -8;
+        }
+
+        // configure uart0
+        rp2040::hardware::uart::UART0::get_instance().init();
+        if (const auto status_code = rp2040::hardware::uart::UART0::get_instance().configure(uart0::config); status_code != status::Status::OK) {
+            return -9;
+        }
+#endif
 
         // configure i2c0
         rp2040::hardware::i2c::I2C0::get_instance().init();
         if (const auto status_code = rp2040::hardware::i2c::I2C0::get_instance().configure<i2c0::config>(); status_code != status::Status::OK) {
-            return -7;
+            return -10;
         }
 
         // configure spi0
         rp2040::hardware::spi::Spi0::get_instance().init();
         if (const auto status_code = rp2040::hardware::spi::Spi0::get_instance().configure<spi0::config>(); status_code != status::Status::OK) {
-            return -8;
+            return -11;
         }
         if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().set_function<spi0::sclk, rp2040::system::gpio::FuncSelect::spi>(); status_code != status::Status::OK) {
-            return -9;
+            return -12;
         }
         if (const auto status_code = rp2040::system::gpio::GPIO::get_instance().set_function<spi0::mosi, rp2040::system::gpio::FuncSelect::spi>(); status_code != status::Status::OK) {
-            return -10;
+            return -13;
         }
 
+        // start timer
         rp2040::hardware::watchdog::Watchdog::get_instance().start_tick_generator<>();
         rp2040::hardware::timer::Timer::get_instance().init();
 
