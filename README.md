@@ -15,6 +15,10 @@ and is used for static error checking, making using the bits safer and less erro
 
 ## Clanker (AI) Usage Disclosure
 
-Currently, the usage of clankers is limited to creating concept pixel art for the display.
+Currently, the usage of clankers is limited to creating concept pixel art for the display and the UART module.
+
+The reason for not using the clanker for programming is, that this project is also intended as a learning project and 
+letting the clanker write the code would be pointless in this regard. The only exception is the UART module, as this was 
+a last minute addition only implemented to have an easy way to read out the sensor data by a human / debugging purposes.
 
 Note: Personally, I just like the word "clanker" for AI, robots, etc. I don't have negative feelings towards clankers.
