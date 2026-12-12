@@ -1,5 +1,5 @@
 /**
- * @file config_clocks.h
+ * @file clocks.h
  * @brief Configures the clocks of the RP2040.
  * @author Thorsten Hoffmeister
  * @version 0.1

@@ -1,5 +1,5 @@
 /**
- * @file config_hardware.h
+ * @file hardware.h
  * @brief Configures the hardware of the RP2040.
  * @author Thorsten Hoffmeister
  * @version 0.1
@@ -25,6 +25,7 @@
 #ifndef ROOMCLIMATEMONITOR_CONFIG_HARDWARE_H
 #define ROOMCLIMATEMONITOR_CONFIG_HARDWARE_H
 
+#include "config/peripherals.h"
 #include "rp2040/hardware/i2c.h"
 #include "rp2040/hardware/spi.h"
 #include "rp2040/hardware/timer.h"
@@ -87,15 +88,6 @@ namespace config {
     }
 #endif
 
-    /**
-     * @brief Configuration parameters and GPIO pins used by the ST7789 display.
-     */
-    namespace st7789 {
-        constexpr auto data_command {rp2040::system::gpio::Pins::gpio16};
-        constexpr auto chip_select {rp2040::system::gpio::Pins::gpio17};
-        constexpr std::uint16_t width {240U};
-        constexpr std::uint16_t height {240U};
-    }
 
     /**
      * @brief Configures the hardware of the RP2040.

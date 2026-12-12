@@ -1,5 +1,5 @@
 /**
- * @file config_hardware.cpp
+ * @file hardware.cpp
  * @brief Configures the hardware of the RP2040.
  * @author Thorsten Hoffmeister
  * @version 0.1
@@ -22,7 +22,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "config_hardware.h"
+#include "include/config/hardware.h"
 
 namespace config {
     /**

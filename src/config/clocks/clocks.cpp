@@ -1,5 +1,5 @@
 /**
- * @file config_clocks.cpp
+ * @file clocks.cpp
  * @brief Configures the clocks of the RP2040.
  * @author Thorsten Hoffmeister
  * @version 0.1
@@ -23,7 +23,7 @@
  */
 
 
-#include "config_clocks.h"
+#include "include/config/clocks.h"
 #include "rp2040/system/clocks.h"
 #include "rp2040/system/xosc.h"
 #include "rp2040/system/pll.h"

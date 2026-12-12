@@ -72,7 +72,7 @@ namespace sgp30 {
          *
          * @return status::Status The status code
          * @retval status::Status::OK The sensor is present and responding.
-         * @retval statsu::Status::GENERIC The crc check of the message failed.
+         * @retval status::Status::GENERIC The crc check of the message failed.
          */
         status::Status probe();
 
