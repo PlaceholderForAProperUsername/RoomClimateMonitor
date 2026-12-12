@@ -27,7 +27,9 @@
 
 #include <cstdint>
 
+#include "bh1745.h"
 #include "bme280.h"
+#include "st7789.h"
 #include "rp2040/hardware/i2c.h"
 #include "rp2040/system/gpio.h"
 
@@ -37,9 +39,19 @@ namespace config {
      * @{
      */
 
+    namespace bh1745_sensor = ::bh1745;
+    namespace bh1745 {
+        constexpr auto i2c_address {bh1745_sensor::I2cAddress::standard};
+        using i2c_controller = rp2040::hardware::i2c::I2C0;
+
+        constexpr bh1745_sensor::Config config {
+            .time = bh1745_sensor::MeasurementTime::msec_640,
+            .gain = bh1745_sensor::AdcGain::gain_x1,
+        };
+    }
+
     // prevent naming conflicts with config::bme280
     namespace bme280_sensor = ::bme280;
-
     /**
      * @brief Configuration parameters for the BME280 sensor.
      */

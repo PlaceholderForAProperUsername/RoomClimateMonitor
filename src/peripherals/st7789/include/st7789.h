@@ -25,6 +25,8 @@
 #ifndef ST7789_H
 #define ST7789_H
 
+#include <span>
+
 #include "status.h"
 
 #include "st7789_def.h"
