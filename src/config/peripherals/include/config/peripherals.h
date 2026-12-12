@@ -31,6 +31,7 @@
 #include "bme280.h"
 #include "st7789.h"
 #include "rp2040/hardware/i2c.h"
+#include "rp2040/hardware/timer.h"
 #include "rp2040/system/gpio.h"
 
 namespace config {
@@ -39,7 +40,12 @@ namespace config {
      * @{
      */
 
+    // prevent naming conflicts with config::bh1745
     namespace bh1745_sensor = ::bh1745;
+
+    /**
+     * @brief Configuration parameters for the BH1745 sensor.
+     */
     namespace bh1745 {
         constexpr auto i2c_address {bh1745_sensor::I2cAddress::standard};
         using i2c_controller = rp2040::hardware::i2c::I2C0;
@@ -67,6 +73,14 @@ namespace config {
             .time_ms = bme280_sensor::StandbyTime::ms_1000,
             .mode = bme280_sensor::MeasurementMode::normal,
         };
+    }
+
+    /**
+     * @brief Configuration parameters for the SGP30 sensor.
+     */
+    namespace sgp30 {
+        using i2c_controller = rp2040::hardware::i2c::I2C0;
+        using timer = rp2040::hardware::timer::Timer;
     }
 
     /**
