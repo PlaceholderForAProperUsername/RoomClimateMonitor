@@ -27,6 +27,8 @@
 
 #include <cstdint>
 
+#include "bme280.h"
+#include "rp2040/hardware/i2c.h"
 #include "rp2040/system/gpio.h"
 
 namespace config {
@@ -34,6 +36,26 @@ namespace config {
      * @addtogroup config_peripherals
      * @{
      */
+
+    // prevent naming conflicts with config::bme280
+    namespace bme280_sensor = ::bme280;
+
+    /**
+     * @brief Configuration parameters for the BME280 sensor.
+     */
+    namespace bme280 {
+        constexpr auto i2c_address {bme280_sensor::I2cAddress::standard};
+        using i2c_controller = rp2040::hardware::i2c::I2C0;
+
+        constexpr bme280_sensor::Config config {
+            .temperature = bme280_sensor::OversamplingFactor::factor_1,
+            .humidity = bme280_sensor::OversamplingFactor::factor_1,
+            .pressure = bme280_sensor::OversamplingFactor::factor_1,
+            .filter_coefficient = bme280_sensor::FilterCoefficient::disabled,
+            .time_ms = bme280_sensor::StandbyTime::ms_1000,
+            .mode = bme280_sensor::MeasurementMode::normal,
+        };
+    }
 
     /**
      * @brief Configuration parameters and GPIO pins used by the ST7789 display.
