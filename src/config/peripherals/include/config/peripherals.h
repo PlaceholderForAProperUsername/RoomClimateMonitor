@@ -31,6 +31,7 @@
 #include "bme280.h"
 #include "st7789.h"
 #include "rp2040/hardware/i2c.h"
+#include "rp2040/hardware/spi.h"
 #include "rp2040/hardware/timer.h"
 #include "rp2040/system/gpio.h"
 
@@ -48,7 +49,7 @@ namespace config {
      */
     namespace bh1745 {
         constexpr auto i2c_address {bh1745_sensor::I2cAddress::standard};
-        using i2c_controller = rp2040::hardware::i2c::I2C0;
+        using I2cController = rp2040::hardware::i2c::I2C0;
 
         constexpr bh1745_sensor::Config config {
             .time = bh1745_sensor::MeasurementTime::msec_640,
@@ -63,7 +64,7 @@ namespace config {
      */
     namespace bme280 {
         constexpr auto i2c_address {bme280_sensor::I2cAddress::standard};
-        using i2c_controller = rp2040::hardware::i2c::I2C0;
+        using I2cController = rp2040::hardware::i2c::I2C0;
 
         constexpr bme280_sensor::Config config {
             .temperature = bme280_sensor::OversamplingFactor::factor_1,
@@ -79,14 +80,18 @@ namespace config {
      * @brief Configuration parameters for the SGP30 sensor.
      */
     namespace sgp30 {
-        using i2c_controller = rp2040::hardware::i2c::I2C0;
-        using timer = rp2040::hardware::timer::Timer;
+        using I2cController = rp2040::hardware::i2c::I2C0;
+        using Timer = rp2040::hardware::timer::Timer;
     }
 
     /**
      * @brief Configuration parameters and GPIO pins used by the ST7789 display.
      */
     namespace st7789 {
+        using SpiController = rp2040::hardware::spi::Spi0;
+        using Timer = rp2040::hardware::timer::Timer;
+        using Gpio = rp2040::system::gpio::GPIO;
+        using Pins = rp2040::system::gpio::Pins;
         constexpr auto data_command {rp2040::system::gpio::Pins::gpio16};
         constexpr auto chip_select {rp2040::system::gpio::Pins::gpio17};
         constexpr std::uint16_t width {240U};
