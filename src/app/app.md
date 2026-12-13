@@ -1,0 +1,1 @@
+@defgroup app The Application to display the measurement data.
