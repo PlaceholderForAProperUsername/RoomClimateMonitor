@@ -157,10 +157,10 @@ namespace rp2040::hardware::i2c {
         }
         using StatusReg = Registers::Status;
         using TargetBits = Registers::Tar::template IcTar<static_cast<std::uint16_t>(target_addr)>;
+        // wait for active transmissions to end
+        while (StatusReg::Tfe::Bits::get_value() == std::to_underlying(StatusReg::Tfe::Value::non_empty)) {}
         // Checks if target address in hardware differs from new target address
         if (TargetBits::Bits::get_value() != target_addr) {
-            // wait for active transmissions to end
-            while (StatusReg::Activity::Bits::get_value() == std::to_underlying(StatusReg::Activity::Value::active)) {}
             using EnableBits = Registers::IcEnable::Enable;
             EnableBits::Bits::clear(); // disabling I2C controller necessary to set new target address
             TargetBits::Bits::set(TargetBits::Value::val);
@@ -184,10 +184,10 @@ namespace rp2040::hardware::i2c {
         }
         using StatusReg = Registers::Status;
         using TargetBits = Registers::Tar::template IcTar<static_cast<std::uint16_t>(target_addr)>;
+        // wait for previous write command has finished
+        while (StatusReg::Tfe::Bits::get_value() == std::to_underlying(StatusReg::Tfe::Value::non_empty)) {}
         // Checks if target address in hardware differs from new target address
         if (TargetBits::Bits::get_value() != std::to_underlying(TargetBits::Value::val)) {
-            // wait for active transmissions to end
-            while (StatusReg::Activity::Bits::get_value() == std::to_underlying(StatusReg::Activity::Value::active)) {}
             using EnableBits = Registers::IcEnable::Enable;
             EnableBits::Bits::clear(); // disabling I2C controller necessary to set new target address
             TargetBits::Bits::set(TargetBits::Value::val);
