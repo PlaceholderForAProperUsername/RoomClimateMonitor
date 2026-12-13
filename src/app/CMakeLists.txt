@@ -8,6 +8,6 @@ target_sources(${TARGET} PRIVATE
 
 target_include_directories(${TARGET} PUBLIC include)
 
-target_link_libraries(${TARGET} PRIVATE Graphics)
+target_link_libraries(${TARGET} PRIVATE Graphics ST7789 Status)
 
 add_subdirectory(src)

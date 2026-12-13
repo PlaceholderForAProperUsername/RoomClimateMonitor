@@ -23,12 +23,19 @@
  */
 
 #include "app.h"
+#include "graphics.h"
+
 
 namespace app {
     /**
      * @addtogroup app
      * @{
      */
+
+    template <DisplayTypeConcept DisplayType>
+    void display_init(const DisplayType& display) {
+
+    }
 
     /** @} */
 }

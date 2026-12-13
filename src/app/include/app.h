@@ -25,13 +25,38 @@
 #ifndef ROOMCLIMATEMONITOR_APP_H
 #define ROOMCLIMATEMONITOR_APP_H
 
-#include "graphics.h"
+#include "status.h"
+#include "st7789.h"
 
 namespace app {
     /**
      * @addtogroup app
      * @{
      */
+
+    /**
+     * @brief Display type concept.
+     *
+     * @tparam DisplayType Display type.
+     */
+    template <typename DisplayType>
+    concept DisplayTypeConcept = requires(DisplayType display, std::uint16_t coordinate, std::span<std::uint8_t> dummy_graphic, std::uint16_t color_16bit, std::uint8_t color_8bit) {
+        display.draw_pixel_16bit(coordinate, coordinate, color_16bit) -> status::Status;
+        display.draw_rectangle_16bit(coordinate, coordinate, coordinate, coordinate, color_16bit) -> status::Status;
+        display.draw_monocolor_16bit(coordinate, coordinate, coordinate, coordinate, dummy_graphic, color_16bit) -> status::Status;
+        display.draw_bicolor_16bit(coordinate, coordinate, coordinate, coordinate, dummy_graphic, color_16bit, color_16bit) -> status::Status;
+        display.fill_screen_16bit(color_16bit) -> status::Status;
+        { DisplayType::convert_rgb_to_rgb565(color_8bit, color_8bit, color_8bit) } -> std::same_as<std::uint16_t>;
+    };
+
+    /**
+     * @brief Initialize the display.
+     *
+     * The display is initialized by drawing the base layout of the graphical elements of the application.
+     */
+    template <DisplayTypeConcept DisplayType>
+    void display_init(const DisplayType& display);
+
 
     /** @} */
 }
