@@ -78,7 +78,7 @@ namespace st7789 {
          * @param blue The blue component of the color.
          * @return std::uint16_t The color in rgb565 format.
          */
-        std::uint16_t convert_rgb_to_rgb565(std::uint8_t red, std::uint8_t green, std::uint8_t blue);
+        static std::uint16_t convert_rgb_to_rgb565(std::uint8_t red, std::uint8_t green, std::uint8_t blue);
 
         /**
          * @brief Sets the column address.
