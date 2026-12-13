@@ -68,6 +68,22 @@ namespace graphics {
             constexpr std::uint16_t height {21U};
             extern const std::uint8_t graphics[63];
         }
+
+        /**
+         * @brief Contains graphics data for the red thermometer bulb filling.
+         */
+        namespace filling_bottom {
+            namespace color {
+                constexpr std::uint8_t red {0xF2U};
+                constexpr std::uint8_t green {0x52U};
+                constexpr std::uint8_t blue {0x4DU};
+            }
+            constexpr std::uint16_t start_x {38U};
+            constexpr std::uint16_t start_y {207U};
+            constexpr std::uint16_t width {17U};
+            constexpr std::uint16_t height {19U};
+            extern const std::uint8_t graphics[57];
+        }
     }
     /**@}*/
 }
