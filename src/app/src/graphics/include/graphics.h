@@ -25,6 +25,7 @@
 #ifndef ROOMCLIMATEMONITOR_GRAPHICS_H
 #define ROOMCLIMATEMONITOR_GRAPHICS_H
 
+#include <array>
 #include <cstdint>
 
 namespace graphics {
@@ -50,7 +51,7 @@ namespace graphics {
             constexpr std::uint16_t start_y {135U};
             constexpr std::uint16_t width {70U};
             constexpr std::uint16_t height {95U};
-            extern const std::uint8_t graphics[855];
+            extern const std::array<std::uint8_t, 855> graphics;
         }
 
         /**
@@ -66,7 +67,7 @@ namespace graphics {
             constexpr std::uint16_t start_y {207U};
             constexpr std::uint16_t width {21U};
             constexpr std::uint16_t height {21U};
-            extern const std::uint8_t graphics[63];
+            extern const std::array<std::uint8_t, 63> graphics;
         }
 
         /**
@@ -82,7 +83,7 @@ namespace graphics {
             constexpr std::uint16_t start_y {207U};
             constexpr std::uint16_t width {17U};
             constexpr std::uint16_t height {19U};
-            extern const std::uint8_t graphics[57];
+            extern const std::array<std::uint8_t, 57> graphics;
         }
     }
     /**@}*/

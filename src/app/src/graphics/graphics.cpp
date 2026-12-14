@@ -32,7 +32,7 @@ namespace graphics {
 
     namespace thermometer {
         namespace outline {
-            const std::uint8_t graphics[855] = {
+            const std::array<std::uint8_t, 855> graphics {
                 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b01111100, 0b00000000, 0b00000000, 0b00000000, 0b00000000, // row 1
                 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b11111110, 0b00000000, 0b00000000, 0b00000000, 0b00000000, // row 2
                 0b00000000, 0b00000000, 0b00000000, 0b00000001, 0b11000111, 0b00000000, 0b00000000, 0b00000000, 0b00000000, // row 3
@@ -132,7 +132,7 @@ namespace graphics {
         }
 
         namespace background_filling_bottom {
-            const std::uint8_t graphics[63] = {
+            const std::array<std::uint8_t, 63> graphics {
                 0b00000011, 0b00000110, 0b00000000, // row 1
                 0b00000111, 0b00000111, 0b00000000, // row 2
                 0b00001111, 0b00000111, 0b10000000, // row 3
@@ -158,7 +158,7 @@ namespace graphics {
         }
 
         namespace filling_bottom {
-            const std::uint8_t graphics[57] = {
+            const std::array<std::uint8_t, 57> graphics {
                 0b00000011, 0b11100000, 0b00000000, // row 1
                 0b00000011, 0b11100000, 0b00000000, // row 2
                 0b00000011, 0b11100000, 0b00000000, // row 3

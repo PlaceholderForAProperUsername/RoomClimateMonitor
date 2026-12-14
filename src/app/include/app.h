@@ -55,7 +55,7 @@ namespace app {
      * The display is initialized by drawing the base layout of the graphical elements of the application.
      */
     template <DisplayTypeConcept DisplayType>
-    void display_init(const DisplayType& display);
+    void display_init(DisplayType& display);
 
 
     /** @} */

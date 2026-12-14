@@ -142,7 +142,7 @@ namespace st7789 {
     template <SpiTypeConcept SpiType, TimerTypeConcept TimerType, typename GpioType, typename GpioPinType, GpioPinType data_cmd, GpioPinType chip_select>
     requires GpioTypeConcept<GpioType, GpioPinType>
     status::Status St7789<SpiType, TimerType, GpioType, GpioPinType, data_cmd, chip_select>::
-    draw_monocolor_16bit(const std::uint16_t x, const std::uint16_t y, const std::uint16_t width, const std::uint16_t height, const std::span<std::uint8_t> data, const std::uint16_t color) {
+    draw_monocolor_16bit(const std::uint16_t x, const std::uint16_t y, const std::uint16_t width, const std::uint16_t height, const std::span<const std::uint8_t> data, const std::uint16_t color) {
         constexpr auto bits_per_byte {8U};
         const auto bytes_per_row {(width / bits_per_byte) + (width % bits_per_byte > 0 ? 1 : 0) };
         // if x is greater or equal the display width, then x + data width is definitely greater than the display width, therefore no need to check if x is greater or equal the display width
@@ -170,7 +170,7 @@ namespace st7789 {
     template <SpiTypeConcept SpiType, TimerTypeConcept TimerType, typename GpioType, typename GpioPinType, GpioPinType data_cmd, GpioPinType chip_select>
     requires GpioTypeConcept<GpioType, GpioPinType>
     status::Status St7789<SpiType, TimerType, GpioType, GpioPinType, data_cmd, chip_select>::
-    draw_bicolor_16bit(const std::uint16_t x, const std::uint16_t y, const std::uint16_t width, const std::uint16_t height, const std::span<std::uint8_t> data, const std::uint16_t fg_color, const std::uint16_t bg_color) {
+    draw_bicolor_16bit(const std::uint16_t x, const std::uint16_t y, const std::uint16_t width, const std::uint16_t height, const std::span<const std::uint8_t> data, const std::uint16_t fg_color, const std::uint16_t bg_color) {
         constexpr auto bits_per_byte {8U};
         const auto bytes_per_row {(width / bits_per_byte) + (width % bits_per_byte > 0 ? 1 : 0) };
         // if x is greater or equal the display width, then x + data width is definitely greater than the display width, therefore no need to check if x is greater or equal the display width

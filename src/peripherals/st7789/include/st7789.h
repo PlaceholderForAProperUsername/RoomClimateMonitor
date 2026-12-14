@@ -156,7 +156,7 @@ namespace st7789 {
          * @retval status::Status::ERROR_PARAM The provided are out of bounds (x + width larger than display width, y + height greater than display height, data is of wrong dimension).
          * Furthermore, this function propagates the status codes from @see draw_pixel_16bit
          */
-        status::Status draw_monocolor_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::span<std::uint8_t> data, std::uint16_t color);
+        status::Status draw_monocolor_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::span<const std::uint8_t> data, std::uint16_t color);
 
         /**
          * @brief Draws a bicolor pattern on the display.
@@ -185,7 +185,7 @@ namespace st7789 {
          * @retval status::Status::ERROR_PARAM The provided are out of bounds (x + width larger than display width, y + height greater than display height, data is of wrong dimension).
          * Furthermore, this function propagates the status codes from @see send_cmd @see set_column_address and @see set_row_address
          */
-        status::Status draw_bicolor_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::span<std::uint8_t> data, std::uint16_t fg_color, std::uint16_t bg_color);
+        status::Status draw_bicolor_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::span<const std::uint8_t> data, std::uint16_t fg_color, std::uint16_t bg_color);
 
         /**
          * @brief Fills the whole screen in the color.
