@@ -1,13 +1,13 @@
 set(TARGET "App")
 
-add_library(${TARGET} STATIC)
+add_library(${TARGET} INTERFACE)
 
 target_sources(${TARGET} PRIVATE
-    app.cpp
+        app.tpp
 )
 
-target_include_directories(${TARGET} PUBLIC include)
+target_include_directories(${TARGET} INTERFACE include)
 
-target_link_libraries(${TARGET} PRIVATE Graphics ST7789 Status)
+target_link_libraries(${TARGET} INTERFACE Graphics ST7789 Status)
 
 add_subdirectory(src)

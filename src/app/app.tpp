@@ -22,6 +22,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#ifndef ROOMCLIMATEMONITOR_APP_TPP
+#define ROOMCLIMATEMONITOR_APP_TPP
+
 #include "app.h"
 #include "graphics.h"
 
@@ -39,3 +42,5 @@ namespace app {
 
     /** @} */
 }
+
+#endif // ROOMCLIMATEMONITOR_APP_TPP

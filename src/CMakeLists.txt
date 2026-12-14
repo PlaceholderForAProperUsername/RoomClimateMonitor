@@ -4,7 +4,7 @@ add_executable(${TARGET})
 
 target_sources(${TARGET} PRIVATE main.cpp)
 
-target_link_libraries(${TARGET} PRIVATE Config Peripherals RP2040)
+target_link_libraries(${TARGET} PRIVATE App Config Peripherals RP2040)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
     target_compile_definitions(${TARGET} PRIVATE DEBUG=1)
