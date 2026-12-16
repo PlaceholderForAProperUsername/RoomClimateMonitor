@@ -267,6 +267,12 @@ namespace st7789 {
         return status::Status::OK;
     }
 
+    template <SpiTypeConcept SpiType, TimerTypeConcept TimerType, typename GpioType, typename GpioPinType, GpioPinType data_cmd, GpioPinType chip_select>
+    requires GpioTypeConcept<GpioType, GpioPinType>
+    std::pair<std::uint16_t, std::uint16_t> St7789<SpiType, TimerType, GpioType, GpioPinType, data_cmd, chip_select>::get_dimensions() {
+        return {this->m_width, this->m_height};
+    }
+
     /**@}*/
 }
 

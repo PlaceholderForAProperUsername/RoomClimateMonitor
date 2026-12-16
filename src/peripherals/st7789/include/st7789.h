@@ -210,6 +210,13 @@ namespace st7789 {
          */
         status::Status send_cmd(std::pair<std::array<std::uint8_t, 1>, std::size_t> cmd, std::span<std::uint8_t> data = std::span<std::uint8_t>());
 
+        /**
+         * @brief Get the display dimensions.
+         *
+         * @return std::pair<std::uint16_t, std::uint16_t> The display dimensions, std::pair<width, height>.
+         */
+        std::pair<std::uint16_t, std::uint16_t> get_dimensions();
+
     private:
         SpiType& m_spi {SpiType::get_instance()};
         TimerType& m_timer {TimerType::get_instance()};
