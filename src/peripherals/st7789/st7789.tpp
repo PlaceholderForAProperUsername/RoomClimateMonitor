@@ -114,7 +114,7 @@ namespace st7789 {
     requires GpioTypeConcept<GpioType, GpioPinType>
     status::Status St7789<SpiType, TimerType, GpioType, GpioPinType, data_cmd, chip_select>::
     draw_rectangle_16bit(const std::uint16_t x, const std::uint16_t y, const std::uint16_t width, const std::uint16_t height, const std::uint16_t color) {
-        if (((x + width) >= this->m_width) || (y + height >= this->m_height)) {
+        if (((x + width) > this->m_width) || (y + height > this->m_height)) {
             return status::Status::ERROR_PARAM;
         }
         if (auto status_code = this->set_column_address(x, x + width - 1); status_code != status::Status::OK) {
