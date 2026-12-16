@@ -42,11 +42,7 @@ namespace graphics {
          * @brief Contains graphics data for thermometer outline with marks.
          */
         namespace outline {
-            namespace color {
-                constexpr std::uint8_t red {0xFFU};
-                constexpr std::uint8_t green {0xFFU};
-                constexpr std::uint8_t blue {0xFFU};
-            }
+            constexpr std::uint16_t color {0xFFFF};
             constexpr std::uint16_t start_x {11U};
             constexpr std::uint16_t start_y {135U};
             constexpr std::uint16_t width {70U};
@@ -58,11 +54,7 @@ namespace graphics {
          * @brief Contains graphics data for thermometer background filling bottom.
          */
         namespace background_filling_bottom {
-            namespace color {
-                constexpr std::uint8_t red {0x1EU};
-                constexpr std::uint8_t green {0x30U};
-                constexpr std::uint8_t blue {0x3EU};
-            }
+            constexpr std::uint16_t color {0x8719};
             constexpr std::uint16_t start_x {36U};
             constexpr std::uint16_t start_y {207U};
             constexpr std::uint16_t width {21U};
@@ -74,11 +66,7 @@ namespace graphics {
          * @brief Contains graphics data for the red thermometer bulb filling.
          */
         namespace filling_bottom {
-            namespace color {
-                constexpr std::uint8_t red {0xF2U};
-                constexpr std::uint8_t green {0x52U};
-                constexpr std::uint8_t blue {0x4DU};
-            }
+            constexpr std::uint16_t color {0x89F2};
             constexpr std::uint16_t start_x {38U};
             constexpr std::uint16_t start_y {207U};
             constexpr std::uint16_t width {17U};

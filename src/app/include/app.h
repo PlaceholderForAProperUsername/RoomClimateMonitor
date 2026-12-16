@@ -47,6 +47,7 @@ namespace app {
         { display.draw_bicolor_16bit(coordinate, coordinate, coordinate, coordinate, dummy_graphic, color_16bit, color_16bit) } -> std::same_as<status::Status>;
         { display.fill_screen_16bit(color_16bit) } -> std::same_as<status::Status>;
         { DisplayType::convert_rgb_to_rgb565(color_8bit, color_8bit, color_8bit) } -> std::same_as<std::uint16_t>;
+        { display.get_dimensions() } -> std::same_as<std::pair<std::uint16_t, std::uint16_t>>;
     };
 
     /**
@@ -55,7 +56,7 @@ namespace app {
      * The display is initialized by drawing the base layout of the graphical elements of the application.
      */
     template <DisplayTypeConcept DisplayType>
-    void display_init(DisplayType& display);
+    status::Status display_init(DisplayType& display);
 
 
     /** @} */

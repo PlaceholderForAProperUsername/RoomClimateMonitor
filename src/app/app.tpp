@@ -25,6 +25,8 @@
 #ifndef ROOMCLIMATEMONITOR_APP_TPP
 #define ROOMCLIMATEMONITOR_APP_TPP
 
+#include <array>
+
 #include "app.h"
 #include "graphics.h"
 
@@ -39,27 +41,43 @@ namespace app {
      * @brief Helper function for @see display_init to draw the thermometer.
      *
      * @tparam DisplayType The type of the display.
+     * @param display The display used to show the thermometer.
      */
     template <DisplayTypeConcept DisplayType>
-    void draw_thermometer(DisplayType& display);
+    void _draw_thermometer(DisplayType& display);
+
+    /**
+     * @brief Helper function for @see display_init to draw the frame to visually separate the different elements.
+     *
+     * @tparam DisplayType The type of the display.
+     * @param display The display used to show the thermometer.
+     */
+    template <DisplayTypeConcept DisplayType>
+    void _draw_frame(DisplayType& display);
 
 
     template <DisplayTypeConcept DisplayType>
-    void display_init(DisplayType& display) {
+    status::Status display_init(DisplayType& display) {
+        if (display.get_dimensions().first < 240 && display.get_dimensions().second < 240) {
+            return status::Status::ERROR_PARAM;
+        }
         // clear screen
         std::uint16_t color_black {0};
         display.fill_screen_16bit(color_black);
 
-        draw_thermometer(display);
+        _draw_frame(display);
+        _draw_thermometer(display);
+
+        return status::Status::OK;
     }
 
     template <DisplayTypeConcept DisplayType>
-    void draw_thermometer(DisplayType& display) {
-        auto outline_color = DisplayType::convert_rgb_to_rgb565(graphics::thermometer::outline::color::red, graphics::thermometer::outline::color::green, graphics::thermometer::outline::color::blue);
+    void _draw_thermometer(DisplayType& display) {
+        auto outline_color = graphics::thermometer::outline::color;
         display.draw_monocolor_16bit(graphics::thermometer::outline::start_x, graphics::thermometer::outline::start_y, graphics::thermometer::outline::width, graphics::thermometer::outline::height, graphics::thermometer::outline::graphics, outline_color);
-        auto filling_color = DisplayType::convert_rgb_to_rgb565(graphics::thermometer::filling_bottom::color::red, graphics::thermometer::filling_bottom::color::green, graphics::thermometer::filling_bottom::color::blue);
+        auto filling_color = graphics::thermometer::filling_bottom::color;
         display.draw_monocolor_16bit(graphics::thermometer::filling_bottom::start_x, graphics::thermometer::filling_bottom::start_y, graphics::thermometer::filling_bottom::width, graphics::thermometer::filling_bottom::height, graphics::thermometer::filling_bottom::graphics, filling_color);
-        auto background_filling_color = DisplayType::convert_rgb_to_rgb565(graphics::thermometer::background_filling_bottom::color::red, graphics::thermometer::background_filling_bottom::color::green, graphics::thermometer::background_filling_bottom::color::blue);
+        auto background_filling_color = graphics::thermometer::background_filling_bottom::color;
         display.draw_monocolor_16bit(graphics::thermometer::background_filling_bottom::start_x, graphics::thermometer::background_filling_bottom::start_y, graphics::thermometer::background_filling_bottom::width, graphics::thermometer::background_filling_bottom::height, graphics::thermometer::background_filling_bottom::graphics, background_filling_color);
         constexpr std::uint16_t tube_offset_x {42U};
         constexpr std::uint16_t tube_offset_y {140U};
@@ -76,6 +94,21 @@ namespace app {
         constexpr std::uint16_t tube_mid_bar_width {7U};
         constexpr std::uint16_t tube_mid_bar_height {2U};
         display.draw_rectangle_16bit(tube_mid_bar_offset_x, tube_mid_bar_offset_y, tube_mid_bar_width, tube_mid_bar_height, background_filling_color);
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    void _draw_frame(DisplayType& display) {
+        std::uint16_t frame_color {0xFFFF};
+        constexpr std::uint16_t frame_thickness {2U};
+        constexpr size_t number_of_lines {12U};
+        // the order of the coordinates is horizontal lines first, top to bottom, than vertical lines left to right.
+        std::array<std::uint16_t, number_of_lines> x_coordinates {0, 0, 82, 0, 91, 0, 0, 40, 80, 89, 140, 238};
+        std::array<std::uint16_t, number_of_lines> y_coordinates {0, 59, 79, 99, 165, 238, 0, 61, 61, 101, 101, 0};
+        std::array<std::uint16_t, number_of_lines> width {240, 240, 156, 240, 49, 240, frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness};
+        std::array<std::uint16_t, number_of_lines> height {frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness, 240, 38, 38, 137, 137, 240};
+        for (size_t i {0}; i < number_of_lines; ++i) {
+            display.draw_rectangle_16bit(x_coordinates[i], y_coordinates[i], width[i], height[i], frame_color);
+        }
     }
 
     /** @} */
