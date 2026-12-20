@@ -85,25 +85,13 @@ namespace graphics {
          *
          * The values are the index of the corresponding color array @see iaq_level_colors.
          */
-        enum class IaqLevel : std::uint8_t
+        enum class IaqLevel : std::uint16_t
         {
-            excellent = 0U,
-            good = 1U,
-            moderate = 2U,
-            poor = 3U,
-            very_poor = 4U,
-            number_of_levels = 5U,
-        };
-
-        /**
-         * @brief The colors to represent the IAQ level.
-         */
-        constexpr std::array<std::uint16_t, std::to_underlying(IaqLevel::number_of_levels)> iaq_level_colors {
-            0x4424, // excellent
-            0x40AF, // good
-            0x47FF, // moderate
-            0xC0FC, // poor
-            0x06F2 // very_poor
+            excellent = 0x4424U,
+            good = 0x40AFU,
+            moderate = 0x47FFU,
+            poor = 0xC0FCU,
+            very_poor = 0x06F2U,
         };
         /**
          * @brief Contains graphics data for the eCO2 symbol.

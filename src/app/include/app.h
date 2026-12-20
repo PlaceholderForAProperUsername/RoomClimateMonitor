@@ -54,10 +54,41 @@ namespace app {
      * @brief Initialize the display.
      *
      * The display is initialized by drawing the base layout of the graphical elements of the application.
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @return status::Status The status code.
+     * @retval status::Status::OK The display was initialized successfully.
+     * @retval status::Status::ERROR_PARAM An invalid parameter was used.
      */
     template <DisplayTypeConcept DisplayType>
     status::Status display_init(DisplayType& display);
 
+    /**
+     * @brief Shows the TVOC (total volatile organic compounds) level on the display.
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @param tvoc_ppb The TVOC level in parts per billion.
+     * @return status::Status The status code.
+     * @retval status::Status::OK The display was initialized successfully.
+     * @retval status::Status::ERROR_PARAM An invalid parameter was used.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_tvoc(DisplayType& display, std::uint16_t tvoc_ppb);
+
+    /**
+     * @brief Shows the eCO2 (equivalent carbon dioxide) level on the display.
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @param co2_ppm The CO2 level in parts per million.
+     * @return status::Status The status code.
+     * @retval status::Status::OK The display was initialized successfully.
+     * @retval status::Status::ERROR_PARAM An invalid parameter was used.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_co2(DisplayType& display, std::uint16_t co2_ppm);
 
     /** @} */
 }

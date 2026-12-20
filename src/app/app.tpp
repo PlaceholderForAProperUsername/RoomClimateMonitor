@@ -68,7 +68,49 @@ namespace app {
         _draw_frame(display);
         _draw_thermometer(display);
 
+        display_co2(display, 400);
+        display_tvoc(display, 0);
         return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_tvoc(DisplayType& display, std::uint16_t tvoc_ppb) {
+        if (display.get_dimensions().first < 240 && display.get_dimensions().second < 240) {
+            return status::Status::ERROR_PARAM;
+        }
+        graphics::iaq::IaqLevel tvoc_level_color {};
+        if (tvoc_ppb < 65) {
+            tvoc_level_color = graphics::iaq::IaqLevel::excellent;
+        } else if (tvoc_ppb < 220) {
+            tvoc_level_color = graphics::iaq::IaqLevel::good;
+        } else if (tvoc_ppb < 650) {
+            tvoc_level_color = graphics::iaq::IaqLevel::moderate;
+        } else if (tvoc_ppb < 2200) {
+            tvoc_level_color = graphics::iaq::IaqLevel::poor;
+        } else {
+            tvoc_level_color = graphics::iaq::IaqLevel::very_poor;
+        }
+        return display.draw_monocolor_16bit(graphics::iaq::tvoc::x, graphics::iaq::tvoc::y, graphics::iaq::tvoc::width, graphics::iaq::tvoc::height, graphics::iaq::tvoc::graphics, std::to_underlying(tvoc_level_color));
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_co2(DisplayType& display, std::uint16_t co2_ppm) {
+        if (display.get_dimensions().first < 240 && display.get_dimensions().second < 240) {
+            return status::Status::ERROR_PARAM;
+        }
+        graphics::iaq::IaqLevel tvoc_level_color {};
+        if (co2_ppm < 600) {
+            tvoc_level_color = graphics::iaq::IaqLevel::excellent;
+        } else if (co2_ppm < 1000) {
+            tvoc_level_color = graphics::iaq::IaqLevel::good;
+        } else if (co2_ppm < 1500) {
+            tvoc_level_color = graphics::iaq::IaqLevel::moderate;
+        } else if (co2_ppm < 2000) {
+            tvoc_level_color = graphics::iaq::IaqLevel::poor;
+        } else {
+            tvoc_level_color = graphics::iaq::IaqLevel::very_poor;
+        }
+        return display.draw_monocolor_16bit(graphics::iaq::co2::x, graphics::iaq::co2::y, graphics::iaq::co2::width, graphics::iaq::co2::height, graphics::iaq::co2::graphics, std::to_underlying(tvoc_level_color));
     }
 
     template <DisplayTypeConcept DisplayType>
@@ -98,7 +140,6 @@ namespace app {
 
     template <DisplayTypeConcept DisplayType>
     void _draw_frame(DisplayType& display) {
-        std::uint16_t frame_color {0xFFFF};
         constexpr std::uint16_t frame_thickness {2U};
         constexpr size_t number_of_lines {12U};
         // the order of the coordinates is horizontal lines first, top to bottom, than vertical lines left to right.
@@ -107,9 +148,11 @@ namespace app {
         std::array<std::uint16_t, number_of_lines> width {240, 240, 156, 240, 49, 240, frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness};
         std::array<std::uint16_t, number_of_lines> height {frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness, 240, 38, 38, 137, 137, 240};
         for (size_t i {0}; i < number_of_lines; ++i) {
+            constexpr std::uint16_t frame_color {0xFFFF};
             display.draw_rectangle_16bit(x_coordinates[i], y_coordinates[i], width[i], height[i], frame_color);
         }
     }
+
 
     /** @} */
 }
