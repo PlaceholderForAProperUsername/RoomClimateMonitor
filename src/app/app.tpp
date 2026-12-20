@@ -68,6 +68,8 @@ namespace app {
         _draw_frame(display);
         _draw_thermometer(display);
 
+        display.draw_monocolor_16bit(graphics::water_drop::outline::x, graphics::water_drop::outline::y, graphics::water_drop::outline::width, graphics::water_drop::outline::height, graphics::water_drop::outline::graphics, graphics::water_drop::outline::color);
+
         display_co2(display, 400);
         display_tvoc(display, 0);
         return status::Status::OK;
@@ -152,6 +154,7 @@ namespace app {
             display.draw_rectangle_16bit(x_coordinates[i], y_coordinates[i], width[i], height[i], frame_color);
         }
     }
+
 
 
     /** @} */
