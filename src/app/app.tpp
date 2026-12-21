@@ -173,12 +173,13 @@ namespace app {
         constexpr st7789::Coordinates axis_horizontal {160U, 183U, 74U, 1U};
         display.draw_rectangle_16bit(axis_horizontal, graph_color);
 
-        display.draw_monocolor_16bit(graphics::pressure::graph_left_markings::coordinates, graphics::pressure::graph_left_markings::graphics, graphics::pressure::graph_left_markings::color);
-        display.draw_monocolor_16bit(graphics::pressure::graph_hours::coordinates, graphics::pressure::graph_hours::graphics, graphics::pressure::graph_hours::color);
-        display.draw_monocolor_16bit(graphics::pressure::graph_hour_separators::coordinates_first_separator, graphics::pressure::graph_hour_separators::graphics, graphics::pressure::graph_hour_separators::color);
-        display.draw_monocolor_16bit(graphics::pressure::graph_hour_separators::coordinates_second_separator, graphics::pressure::graph_hour_separators::graphics, graphics::pressure::graph_hour_separators::color);
-        display.draw_monocolor_16bit(graphics::pressure::graph_hour_separators::coordinates_third_separator, graphics::pressure::graph_hour_separators::graphics, graphics::pressure::graph_hour_separators::color);
-        display.draw_monocolor_16bit(graphics::pressure::graph_hour_separators::coordinates_fourth_separator, graphics::pressure::graph_hour_separators::graphics, graphics::pressure::graph_hour_separators::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph::pressure_markings::coordinates, graphics::pressure::graph::pressure_markings::graphics, graphics::pressure::graph::pressure_markings::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph::hpa::coordinates, graphics::pressure::graph::hpa::graphics, graphics::pressure::graph::hpa::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph::hours::coordinates, graphics::pressure::graph::hours::graphics, graphics::pressure::graph::hours::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph::hour_separators::coordinates_first_separator, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph::hour_separators::coordinates_second_separator, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph::hour_separators::coordinates_third_separator, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph::hour_separators::coordinates_fourth_separator, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
     }
 
     /** @} */
