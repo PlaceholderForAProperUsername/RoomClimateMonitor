@@ -174,6 +174,11 @@ namespace app {
         display.draw_rectangle_16bit(axis_horizontal, graph_color);
 
         display.draw_monocolor_16bit(graphics::pressure::graph_left_markings::coordinates, graphics::pressure::graph_left_markings::graphics, graphics::pressure::graph_left_markings::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph_hours::coordinates, graphics::pressure::graph_hours::graphics, graphics::pressure::graph_hours::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph_hour_separators::coordinates_first_separator, graphics::pressure::graph_hour_separators::graphics, graphics::pressure::graph_hour_separators::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph_hour_separators::coordinates_second_separator, graphics::pressure::graph_hour_separators::graphics, graphics::pressure::graph_hour_separators::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph_hour_separators::coordinates_third_separator, graphics::pressure::graph_hour_separators::graphics, graphics::pressure::graph_hour_separators::color);
+        display.draw_monocolor_16bit(graphics::pressure::graph_hour_separators::coordinates_fourth_separator, graphics::pressure::graph_hour_separators::graphics, graphics::pressure::graph_hour_separators::color);
     }
 
     /** @} */
