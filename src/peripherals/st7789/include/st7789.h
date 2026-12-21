@@ -38,6 +38,18 @@ namespace st7789 {
      */
 
     /**
+     * @brief The coordinates of a rectangular area.
+     */
+    struct Coordinates {
+        std::uint16_t x;
+        std::uint16_t y;
+        std::uint16_t width;
+        std::uint16_t height;
+
+        constexpr explicit Coordinates(const std::uint16_t x, const std::uint16_t y, const std::uint16_t width, const std::uint16_t height) : x(x), y(y), width(width), height(height) {}
+    };
+
+    /**
      * @brief The display with a ST7789 driver.
      *
      * @tparam SpiType The type of the SPI used to communicate with the display.
@@ -131,6 +143,20 @@ namespace st7789 {
         status::Status draw_rectangle_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::uint16_t color);
 
         /**
+         * @brief Draws a rectangle.
+         *
+         * This is a wrapper function for @see draw_rectangle_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::uint16_t color)
+         *
+         * @param coordinates The coordinates of the rectangle.
+         * @param color The color of the rectangle.
+         * @return status::Status The status code.
+         * @retval status::Status::OK The pattern was drawn successfully.
+         * @retval status::Status::ERROR_PARAM The provided are out of bounds (x + width larger than display width, y + height greater than display height).
+         * Furthermore, this function propagates the error codes of @see set_column_address @see set_row_address and @see send_cmd
+         */
+        status::Status draw_rectangle_16bit(const Coordinates& coordinates, std::uint16_t color);
+
+        /**
          * @brief Draws a monocolor pattern on the display.
          *
          * The data is left-justified bit patterns, where a '1' will be drawn and a '0' will be skipped.
@@ -157,6 +183,33 @@ namespace st7789 {
          * Furthermore, this function propagates the status codes from @see draw_pixel_16bit
          */
         status::Status draw_monocolor_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::span<const std::uint8_t> data, std::uint16_t color);
+
+        /**
+         * @brief Draws a monocolor pattern on the display.
+         *
+         * The data is left-justified bit patterns, where a '1' will be drawn and a '0' will be skipped.
+         * An example pattern at position x = 50 and y = 100 with following color = 0xAAAAU:
+         * 101010101010
+         * 101010101010
+         * will be represented by the following data array:
+         * std::array<std::uint8_t, 2*2> data {
+         *  0b10101010, 0b10100000,
+         *  0b10101010, 0b10100000,
+         * };
+         * The function call will be:
+         * draw_monocolor_16bit(50, 100, 12, 2, data, 0xAAAAU);
+         *
+         * This is a wrapper function for @see draw_monocolor_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::span<const std::uint8_t> data, std::uint16_t color).
+         *
+         * @param coordinates The coordinates of the pattern.
+         * @param data Left-justified data where a bit of value '1' will be drawn and a bit of value '0' will be skipped.
+         * @param color The color of the pattern.
+         * @return status::Status The status code.
+         * @retval status::Status::OK The pattern was drawn successfully.
+         * @retval status::Status::ERROR_PARAM The provided are out of bounds (x + width larger than display width, y + height greater than display height, data is of wrong dimension).
+         * Furthermore, this function propagates the status codes from @see draw_pixel_16bit
+         */
+        status::Status draw_monocolor_16bit(const Coordinates& coordinates, std::span<const std::uint8_t> data, std::uint16_t color);
 
         /**
          * @brief Draws a bicolor pattern on the display.
@@ -186,6 +239,34 @@ namespace st7789 {
          * Furthermore, this function propagates the status codes from @see send_cmd @see set_column_address and @see set_row_address
          */
         status::Status draw_bicolor_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::span<const std::uint8_t> data, std::uint16_t fg_color, std::uint16_t bg_color);
+
+        /**
+         * @brief Draws a bicolor pattern on the display.
+         *
+         * The data is left-justified bit patterns, where a '1' represents the foreground and a '0' represents the background.
+         * An example pattern at position x = 50 and y = 100 with following colors foreground = 0x0000U and background = 0xFFFFU:
+         * 101010101010
+         * 101010101010
+         * will be represented by the following data array:
+         * std::array<std::uint8_t, 2*2> data {
+         *  0b10101010, 0b10100000,
+         *  0b10101010, 0b10100000,
+         * };
+         * The function call will be:
+         * draw_bicolor_16bit(50, 100, 12, 2, data, 0x0000U, 0xFFFFU);
+         *
+         * This is a wrapper function for @see draw_bicolor_16bit(std::uint16_t x, std::uint16_t y, std::uint16_t width, std::uint16_t height, std::span<const std::uint8_t> data, std::uint16_t fg_color, std::uint16_t bg_color).
+         *
+         * @param coordinates The coordinates of the pattern.
+         * @param data A flat array containing the left-justified data.
+         * @param fg_color Foreground color corresponding to '1' in data.
+         * @param bg_color Background color corresponding to '0' in data.
+         * @return status::Status The status code.
+         * @retval status::Status::OK The pattern was drawn successfully.
+         * @retval status::Status::ERROR_PARAM The provided are out of bounds (x + width larger than display width, y + height greater than display height, data is of wrong dimension).
+         * Furthermore, this function propagates the status codes from @see send_cmd @see set_column_address and @see set_row_address
+         */
+        status::Status draw_bicolor_16bit(const Coordinates& coordinates, std::span<const std::uint8_t> data, std::uint16_t fg_color, std::uint16_t bg_color);
 
         /**
          * @brief Fills the whole screen in the color.

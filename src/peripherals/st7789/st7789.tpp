@@ -139,6 +139,12 @@ namespace st7789 {
         return status::Status::OK;
     }
 
+    template<SpiTypeConcept SpiType, TimerTypeConcept TimerType, typename GpioType, typename GpioPinType, GpioPinType data_cmd, GpioPinType chip_select>
+        requires GpioTypeConcept<GpioType, GpioPinType>
+    status::Status St7789<SpiType, TimerType, GpioType, GpioPinType, data_cmd, chip_select>::draw_rectangle_16bit(const Coordinates &coordinates, std::uint16_t color) {
+        return this->draw_rectangle_16bit(coordinates.x, coordinates.y, coordinates.width, coordinates.height, color);
+    }
+
     template <SpiTypeConcept SpiType, TimerTypeConcept TimerType, typename GpioType, typename GpioPinType, GpioPinType data_cmd, GpioPinType chip_select>
     requires GpioTypeConcept<GpioType, GpioPinType>
     status::Status St7789<SpiType, TimerType, GpioType, GpioPinType, data_cmd, chip_select>::
@@ -165,6 +171,13 @@ namespace st7789 {
             }
         }
         return status::Status::OK;
+    }
+
+    template <SpiTypeConcept SpiType, TimerTypeConcept TimerType, typename GpioType, typename GpioPinType, GpioPinType data_cmd, GpioPinType chip_select>
+    requires GpioTypeConcept<GpioType, GpioPinType>
+    status::Status St7789<SpiType, TimerType, GpioType, GpioPinType, data_cmd, chip_select>::
+    draw_monocolor_16bit(const Coordinates &coordinates, const std::span<const std::uint8_t> data, const std::uint16_t color) {
+        return this->draw_monocolor_16bit(coordinates.x, coordinates.y, coordinates.width, coordinates.height, data, color);
     }
 
     template <SpiTypeConcept SpiType, TimerTypeConcept TimerType, typename GpioType, typename GpioPinType, GpioPinType data_cmd, GpioPinType chip_select>
@@ -211,6 +224,13 @@ namespace st7789 {
             }
         }
         return status::Status::OK;
+    }
+
+    template <SpiTypeConcept SpiType, TimerTypeConcept TimerType, typename GpioType, typename GpioPinType, GpioPinType data_cmd, GpioPinType chip_select>
+    requires GpioTypeConcept<GpioType, GpioPinType>
+    status::Status St7789<SpiType, TimerType, GpioType, GpioPinType, data_cmd, chip_select>::
+    draw_bicolor_16bit(const Coordinates& coordinates, const std::span<const std::uint8_t> data, const std::uint16_t fg_color, const std::uint16_t bg_color) {
+        return this->draw_bicolor_16bit(coordinates.x, coordinates.y, coordinates.width, coordinates.height, data, fg_color, bg_color);
     }
 
     template <SpiTypeConcept SpiType, TimerTypeConcept TimerType, typename GpioType, typename GpioPinType, GpioPinType data_cmd, GpioPinType chip_select>
