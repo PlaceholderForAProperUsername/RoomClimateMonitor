@@ -27,7 +27,8 @@
 
 #include <array>
 #include <cstdint>
-#include <utility>
+
+#include "st7789.h"
 
 namespace graphics {
     /**
@@ -44,10 +45,7 @@ namespace graphics {
          */
         namespace outline {
             constexpr std::uint16_t color {0xFFFF};
-            constexpr std::uint16_t start_x {11U};
-            constexpr std::uint16_t start_y {135U};
-            constexpr std::uint16_t width {70U};
-            constexpr std::uint16_t height {95U};
+            constexpr st7789::Coordinates coordinates {11U, 135U, 70U, 95U};
             extern const std::array<std::uint8_t, 855> graphics;
         }
 
@@ -56,10 +54,7 @@ namespace graphics {
          */
         namespace background_filling_bottom {
             constexpr std::uint16_t color {0x8719};
-            constexpr std::uint16_t start_x {36U};
-            constexpr std::uint16_t start_y {207U};
-            constexpr std::uint16_t width {21U};
-            constexpr std::uint16_t height {21U};
+            constexpr st7789::Coordinates coordinates {36U, 207U, 21U, 21U};
             extern const std::array<std::uint8_t, 63> graphics;
         }
 
@@ -68,10 +63,7 @@ namespace graphics {
          */
         namespace filling_bottom {
             constexpr std::uint16_t color {0x89F2};
-            constexpr std::uint16_t start_x {38U};
-            constexpr std::uint16_t start_y {207U};
-            constexpr std::uint16_t width {17U};
-            constexpr std::uint16_t height {19U};
+            constexpr st7789::Coordinates coordinates {38U, 207U, 17U, 19U};
             extern const std::array<std::uint8_t, 57> graphics;
         }
     }
@@ -97,10 +89,7 @@ namespace graphics {
          * @brief Contains graphics data for the eCO2 symbol.
          */
         namespace co2 {
-            constexpr std::uint8_t x {4};
-            constexpr std::uint8_t y {63};
-            constexpr std::uint8_t width {34};
-            constexpr std::uint8_t height {34};
+            constexpr st7789::Coordinates coordinates {4U, 63U, 34U, 34U};
             constexpr std::array<std::uint8_t, 170> graphics {
                 0b00000000, 0b00000111, 0b11111000, 0b00000000, 0b00000000, // row 0
                 0b00000000, 0b00111111, 0b11111111, 0b00000000, 0b00000000, // row 1
@@ -143,10 +132,7 @@ namespace graphics {
          * @brief Graphics and parameters of the TVOC symbol.
          */
         namespace tvoc {
-            constexpr std::uint8_t x {44};
-            constexpr std::uint8_t y {63};
-            constexpr std::uint8_t width {34};
-            constexpr std::uint8_t height {34};
+            constexpr st7789::Coordinates coordinates {44U, 63U, 34U, 34U};
             constexpr std::array<std::uint8_t, 170> graphics {
                 0b00000000, 0b00000111, 0b11111000, 0b00000000, 0b00000000, // row 0
                 0b00000000, 0b00111111, 0b11111111, 0b00000000, 0b00000000, // row 1
@@ -191,11 +177,8 @@ namespace graphics {
      */
     namespace water_drop {
         namespace outline {
-            constexpr std::uint8_t x {93};
-            constexpr std::uint8_t y {104};
-            constexpr std::uint8_t width {45};
-            constexpr std::uint8_t height {59};
             constexpr std::uint16_t color {0xFFFF};
+            constexpr st7789::Coordinates coordinates {93U, 104U, 45U, 59U};
             constexpr std::array<std::uint8_t, 354> graphics {
                 0b00000000, 0b00000000, 0b00000010, 0b00000000, 0b00000000, 0b00000000, // row 0
                 0b00000000, 0b00000000, 0b00000010, 0b00000000, 0b00000000, 0b00000000, // row 1
@@ -260,11 +243,8 @@ namespace graphics {
         }
 
         namespace filling {
-            constexpr std::uint8_t x {93};
-            constexpr std::uint8_t y {104};
-            constexpr std::uint8_t width {45};
-            constexpr std::uint8_t height {59};
             constexpr std::uint16_t color {0x9101};
+            constexpr st7789::Coordinates coordinates {93U, 104U, 45U, 59U};
             constexpr std::array<std::uint8_t, 354> graphics {
                 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, // row 0
                 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, // row 1
@@ -333,11 +313,8 @@ namespace graphics {
      * @brief Graphics and parameters to display the sun.
      */
     namespace sun {
-        constexpr std::uint8_t x {99};
-        constexpr std::uint8_t y {168};
-        constexpr std::uint8_t width {34};
-        constexpr std::uint8_t height {34};
         constexpr std::uint16_t color {0x66FE};
+        constexpr st7789::Coordinates coordinates {99U, 168U, 34U, 34U};
         constexpr std::array<std::uint8_t, 170> graphics {
             0b00000000, 0b00000001, 0b11100000, 0b00000000, 0b00000000, // row 0
             0b00000000, 0b00000001, 0b11100000, 0b00000000, 0b00000000, // row 1
@@ -376,6 +353,114 @@ namespace graphics {
         };
     }
 
+    namespace pressure {
+        namespace graph_left_markings {
+            constexpr std::uint16_t color {0xFFFF};
+            constexpr st7789::Coordinates coordinates {145U, 128U, 15U, 100U};
+            constexpr std::array<std::uint8_t, 200> graphics {
+                0b10001100, 0b00000000, // row 0
+                0b10001010, 0b01100000, // row 1
+                0b11001100, 0b10100000, // row 2
+                0b10101000, 0b10100000, // row 3
+                0b10101000, 0b01100000, // row 4
+                0b00000000, 0b00000000, // row 5
+                0b00000000, 0b00000000, // row 6
+                0b00000000, 0b00000000, // row 7
+                0b00000000, 0b00000000, // row 8
+                0b00000000, 0b00000000, // row 9
+                0b00000000, 0b00000000, // row 10
+                0b00000000, 0b11100000, // row 11
+                0b00000100, 0b10000000, // row 12
+                0b00001110, 0b11101110, // row 13
+                0b00000100, 0b10100000, // row 14
+                0b00000000, 0b11100000, // row 15
+                0b00000000, 0b00000000, // row 16
+                0b00000000, 0b00000000, // row 17
+                0b00000000, 0b00000000, // row 18
+                0b00000000, 0b00000000, // row 19
+                0b00000000, 0b00000000, // row 20
+                0b00000000, 0b00000000, // row 21
+                0b00000000, 0b00000000, // row 22
+                0b00000000, 0b00000000, // row 23
+                0b00000000, 0b00000000, // row 24
+                0b00000000, 0b10100000, // row 25
+                0b00000100, 0b10100000, // row 26
+                0b00001110, 0b11101110, // row 27
+                0b00000100, 0b00100000, // row 28
+                0b00000000, 0b00100000, // row 29
+                0b00000000, 0b00000000, // row 30
+                0b00000000, 0b00000000, // row 31
+                0b00000000, 0b00000000, // row 32
+                0b00000000, 0b00000000, // row 33
+                0b00000000, 0b00000000, // row 34
+                0b00000000, 0b00000000, // row 35
+                0b00000000, 0b00000000, // row 36
+                0b00000000, 0b00000000, // row 37
+                0b00000000, 0b00000000, // row 38
+                0b00000000, 0b11100000, // row 39
+                0b00000100, 0b00100000, // row 40
+                0b00001110, 0b11101110, // row 41
+                0b00000100, 0b10000000, // row 42
+                0b00000000, 0b11100000, // row 43
+                0b00000000, 0b00000000, // row 44
+                0b00000000, 0b00000000, // row 45
+                0b00000000, 0b00000000, // row 46
+                0b00000000, 0b00000000, // row 47
+                0b00000000, 0b00000000, // row 48
+                0b00000000, 0b00000000, // row 49
+                0b00000000, 0b00000000, // row 50
+                0b00000000, 0b00000000, // row 51
+                0b00000000, 0b00000000, // row 52
+                0b00000000, 0b11100000, // row 53
+                0b00000000, 0b10100000, // row 54
+                0b00000000, 0b10101110, // row 55
+                0b00000000, 0b10100000, // row 56
+                0b00000000, 0b11100000, // row 57
+                0b00000000, 0b00000000, // row 58
+                0b00000000, 0b00000000, // row 59
+                0b00000000, 0b00000000, // row 60
+                0b00000000, 0b00000000, // row 61
+                0b00000000, 0b00000000, // row 62
+                0b00000000, 0b00000000, // row 63
+                0b00000000, 0b00000000, // row 64
+                0b00000000, 0b00000000, // row 65
+                0b00000000, 0b00000000, // row 66
+                0b00000000, 0b11100000, // row 67
+                0b00000000, 0b00100000, // row 68
+                0b00001110, 0b11101110, // row 69
+                0b00000000, 0b10000000, // row 70
+                0b00000000, 0b11100000, // row 71
+                0b00000000, 0b00000000, // row 72
+                0b00000000, 0b00000000, // row 73
+                0b00000000, 0b00000000, // row 74
+                0b00000000, 0b00000000, // row 75
+                0b00000000, 0b00000000, // row 76
+                0b00000000, 0b00000000, // row 77
+                0b00000000, 0b00000000, // row 78
+                0b00000000, 0b00000000, // row 79
+                0b00000000, 0b00000000, // row 80
+                0b00000000, 0b10100000, // row 81
+                0b00000000, 0b10100000, // row 82
+                0b00001110, 0b11101110, // row 83
+                0b00000000, 0b00100000, // row 84
+                0b00000000, 0b00100000, // row 85
+                0b00000000, 0b00000000, // row 86
+                0b00000000, 0b00000000, // row 87
+                0b00000000, 0b00000000, // row 88
+                0b00000000, 0b00000000, // row 89
+                0b00000000, 0b00000000, // row 90
+                0b00000000, 0b00000000, // row 91
+                0b00000000, 0b00000000, // row 92
+                0b00000000, 0b00000000, // row 93
+                0b00000000, 0b00000000, // row 94
+                0b00000000, 0b11100000, // row 95
+                0b00000000, 0b10000000, // row 96
+                0b00001110, 0b11101110, // row 97
+                0b00000000, 0b10100000, // row 98
+                0b00000000, 0b11100000, // row 99
+            };
+        }
+    }
 
     /**@}*/
 }

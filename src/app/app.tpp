@@ -55,6 +55,15 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     void _draw_frame(DisplayType& display);
 
+    /**
+     * @brief Helper function for @see display_init to draw the outline of the pressure graph.
+     *
+     * @tparam DisplayType The type of the display.
+     * @param display The display object.
+     */
+    template <DisplayTypeConcept DisplayType>
+    void _draw_pressure_graph(DisplayType& display);
+
 
     template <DisplayTypeConcept DisplayType>
     status::Status display_init(DisplayType& display) {
@@ -67,11 +76,10 @@ namespace app {
 
         _draw_frame(display);
         _draw_thermometer(display);
+        _draw_pressure_graph(display);
 
-        display.draw_monocolor_16bit(graphics::water_drop::outline::x, graphics::water_drop::outline::y, graphics::water_drop::outline::width, graphics::water_drop::outline::height, graphics::water_drop::outline::graphics, graphics::water_drop::outline::color);
+        display.draw_monocolor_16bit(graphics::water_drop::outline::coordinates, graphics::water_drop::outline::graphics, graphics::water_drop::outline::color);
 
-        display_co2(display, 400);
-        display_tvoc(display, 0);
         return status::Status::OK;
     }
 
@@ -92,7 +100,7 @@ namespace app {
         } else {
             tvoc_level_color = graphics::iaq::IaqLevel::very_poor;
         }
-        return display.draw_monocolor_16bit(graphics::iaq::tvoc::x, graphics::iaq::tvoc::y, graphics::iaq::tvoc::width, graphics::iaq::tvoc::height, graphics::iaq::tvoc::graphics, std::to_underlying(tvoc_level_color));
+        return display.draw_monocolor_16bit(graphics::iaq::tvoc::coordinates, graphics::iaq::tvoc::graphics, std::to_underlying(tvoc_level_color));
     }
 
     template <DisplayTypeConcept DisplayType>
@@ -112,32 +120,24 @@ namespace app {
         } else {
             tvoc_level_color = graphics::iaq::IaqLevel::very_poor;
         }
-        return display.draw_monocolor_16bit(graphics::iaq::co2::x, graphics::iaq::co2::y, graphics::iaq::co2::width, graphics::iaq::co2::height, graphics::iaq::co2::graphics, std::to_underlying(tvoc_level_color));
+        return display.draw_monocolor_16bit(graphics::iaq::co2::coordinates, graphics::iaq::co2::graphics, std::to_underlying(tvoc_level_color));
     }
 
     template <DisplayTypeConcept DisplayType>
     void _draw_thermometer(DisplayType& display) {
         auto outline_color = graphics::thermometer::outline::color;
-        display.draw_monocolor_16bit(graphics::thermometer::outline::start_x, graphics::thermometer::outline::start_y, graphics::thermometer::outline::width, graphics::thermometer::outline::height, graphics::thermometer::outline::graphics, outline_color);
+        display.draw_monocolor_16bit(graphics::thermometer::outline::coordinates, graphics::thermometer::outline::graphics, outline_color);
         auto filling_color = graphics::thermometer::filling_bottom::color;
-        display.draw_monocolor_16bit(graphics::thermometer::filling_bottom::start_x, graphics::thermometer::filling_bottom::start_y, graphics::thermometer::filling_bottom::width, graphics::thermometer::filling_bottom::height, graphics::thermometer::filling_bottom::graphics, filling_color);
+        display.draw_monocolor_16bit(graphics::thermometer::filling_bottom::coordinates, graphics::thermometer::filling_bottom::graphics, filling_color);
         auto background_filling_color = graphics::thermometer::background_filling_bottom::color;
-        display.draw_monocolor_16bit(graphics::thermometer::background_filling_bottom::start_x, graphics::thermometer::background_filling_bottom::start_y, graphics::thermometer::background_filling_bottom::width, graphics::thermometer::background_filling_bottom::height, graphics::thermometer::background_filling_bottom::graphics, background_filling_color);
-        constexpr std::uint16_t tube_offset_x {42U};
-        constexpr std::uint16_t tube_offset_y {140U};
-        constexpr std::uint16_t tube_width {9U};
-        constexpr std::uint16_t tube_height {67U};
-        display.draw_rectangle_16bit(tube_offset_x, tube_offset_y, tube_width, tube_height, background_filling_color);
-        constexpr std::uint16_t tube_top_bar_offset_x {45U};
-        constexpr std::uint16_t tube_top_bar_offset_y {137U};
-        constexpr std::uint16_t tube_top_bar_width {3U};
-        constexpr std::uint16_t tube_top_bar_height {1U};
-        display.draw_rectangle_16bit(tube_top_bar_offset_x, tube_top_bar_offset_y, tube_top_bar_width, tube_top_bar_height, background_filling_color);
-        constexpr std::uint16_t tube_mid_bar_offset_x {43U};
-        constexpr std::uint16_t tube_mid_bar_offset_y {138U};
-        constexpr std::uint16_t tube_mid_bar_width {7U};
-        constexpr std::uint16_t tube_mid_bar_height {2U};
-        display.draw_rectangle_16bit(tube_mid_bar_offset_x, tube_mid_bar_offset_y, tube_mid_bar_width, tube_mid_bar_height, background_filling_color);
+        display.draw_monocolor_16bit(graphics::thermometer::background_filling_bottom::coordinates, graphics::thermometer::background_filling_bottom::graphics, background_filling_color);
+
+        constexpr st7789::Coordinates tube {42U, 140U, 9U, 67U};
+        display.draw_rectangle_16bit(tube, background_filling_color);
+        constexpr st7789::Coordinates tube_top_bar {45U, 137U, 3U, 1U};
+        display.draw_rectangle_16bit(tube_top_bar, background_filling_color);
+        constexpr st7789::Coordinates tube_mid_bar {43U, 138U, 7U, 2U};
+        display.draw_rectangle_16bit(tube_mid_bar, background_filling_color);
     }
 
     template <DisplayTypeConcept DisplayType>
@@ -145,17 +145,36 @@ namespace app {
         constexpr std::uint16_t frame_thickness {2U};
         constexpr size_t number_of_lines {12U};
         // the order of the coordinates is horizontal lines first, top to bottom, than vertical lines left to right.
-        std::array<std::uint16_t, number_of_lines> x_coordinates {0, 0, 82, 0, 91, 0, 0, 40, 80, 89, 140, 238};
-        std::array<std::uint16_t, number_of_lines> y_coordinates {0, 59, 79, 99, 165, 238, 0, 61, 61, 101, 101, 0};
-        std::array<std::uint16_t, number_of_lines> width {240, 240, 156, 240, 49, 240, frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness};
-        std::array<std::uint16_t, number_of_lines> height {frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness, frame_thickness, 240, 38, 38, 137, 137, 240};
-        for (size_t i {0}; i < number_of_lines; ++i) {
+        constexpr std::array<st7789::Coordinates, number_of_lines> coordinates {
+            st7789::Coordinates{0U, 0U, 240U, frame_thickness},
+            st7789::Coordinates{0U, 59U, 240U, frame_thickness},
+            st7789::Coordinates{82U, 79U, 156U, frame_thickness},
+            st7789::Coordinates{0U, 99U, 240U, frame_thickness},
+            st7789::Coordinates{91U, 165U, 49U, frame_thickness},
+            st7789::Coordinates{0U, 238U, 240U, frame_thickness},
+            st7789::Coordinates{0U, 0U, frame_thickness, 240U},
+            st7789::Coordinates{40U, 61U, frame_thickness, 38U},
+            st7789::Coordinates{80U, 61U, frame_thickness, 38U},
+            st7789::Coordinates{89U, 101U, frame_thickness, 137U},
+            st7789::Coordinates{140U, 101U, frame_thickness, 137U},
+            st7789::Coordinates{238U, 0U, frame_thickness, 240U}
+        };
+        for (auto coordinate : coordinates) {
             constexpr std::uint16_t frame_color {0xFFFF};
-            display.draw_rectangle_16bit(x_coordinates[i], y_coordinates[i], width[i], height[i], frame_color);
+            display.draw_rectangle_16bit(coordinate, frame_color);
         }
     }
 
+    template <DisplayTypeConcept DisplayType>
+    void _draw_pressure_graph(DisplayType& display) {
+        constexpr std::uint16_t graph_color {0xFFFFU};
+        constexpr st7789::Coordinates axis_vertical {160U, 141U, 2U, 85U};
+        display.draw_rectangle_16bit(axis_vertical, graph_color);
+        constexpr st7789::Coordinates axis_horizontal {160U, 183U, 74U, 1U};
+        display.draw_rectangle_16bit(axis_horizontal, graph_color);
 
+        display.draw_monocolor_16bit(graphics::pressure::graph_left_markings::coordinates, graphics::pressure::graph_left_markings::graphics, graphics::pressure::graph_left_markings::color);
+    }
 
     /** @} */
 }

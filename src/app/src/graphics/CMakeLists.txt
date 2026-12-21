@@ -7,3 +7,5 @@ target_sources(${TARGET} PUBLIC
 )
 
 target_include_directories(${TARGET} PUBLIC include)
+
+target_link_libraries(${TARGET} PRIVATE ST7789)
