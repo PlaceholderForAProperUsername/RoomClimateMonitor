@@ -79,6 +79,7 @@ namespace app {
         _draw_pressure_graph(display);
 
         display.draw_monocolor_16bit(graphics::water_drop::outline::coordinates, graphics::water_drop::outline::graphics, graphics::water_drop::outline::color);
+        display.draw_monocolor_16bit(graphics::pressure::value::unit::coordinates, graphics::pressure::value::unit::graphics, graphics::pressure::value::unit::color);
 
         return status::Status::OK;
     }
