@@ -176,10 +176,9 @@ namespace app {
         display.draw_monocolor_16bit(graphics::pressure::graph::pressure_markings::coordinates, graphics::pressure::graph::pressure_markings::graphics, graphics::pressure::graph::pressure_markings::color);
         display.draw_monocolor_16bit(graphics::pressure::graph::hpa::coordinates, graphics::pressure::graph::hpa::graphics, graphics::pressure::graph::hpa::color);
         display.draw_monocolor_16bit(graphics::pressure::graph::hours::coordinates, graphics::pressure::graph::hours::graphics, graphics::pressure::graph::hours::color);
-        display.draw_monocolor_16bit(graphics::pressure::graph::hour_separators::coordinates_first_separator, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
-        display.draw_monocolor_16bit(graphics::pressure::graph::hour_separators::coordinates_second_separator, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
-        display.draw_monocolor_16bit(graphics::pressure::graph::hour_separators::coordinates_third_separator, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
-        display.draw_monocolor_16bit(graphics::pressure::graph::hour_separators::coordinates_fourth_separator, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
+        for (const auto coordinate : graphics::pressure::graph::hour_separators::coordinates) {
+            display.draw_monocolor_16bit(coordinate, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
+        }
     }
 
     /** @} */
