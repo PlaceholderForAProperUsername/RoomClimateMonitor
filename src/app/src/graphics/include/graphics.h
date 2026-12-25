@@ -1531,12 +1531,14 @@ namespace graphics {
         }
 
         namespace weekday {
-            constexpr std::uint16_t fg_color_active {0xFFFF};
-            constexpr std::uint16_t bg_color_active {0x0000};
+            constexpr std::uint16_t fg_color_active {0x0000};
+            constexpr std::uint16_t bg_color_active {0xFFFF};
             constexpr std::uint16_t fg_color_inactive {0x0842};
             constexpr std::uint16_t bg_color_inactive {0x18C6};
 
-            constexpr std::array<st7789::Coordinates, 7> coordinates {
+            constexpr size_t number_of_weekdays {7U};
+
+            constexpr std::array<st7789::Coordinates, number_of_weekdays> coordinates {
                 st7789::Coordinates { 219, 61, 19, 18  },   // Sun
                 st7789::Coordinates { 102, 61, 18, 18  },   // Mon
                 st7789::Coordinates { 121, 61, 19, 18  },   // Tue
@@ -1546,7 +1548,7 @@ namespace graphics {
                 st7789::Coordinates { 200, 61, 18, 18  },   // Sat
             };
 
-            constexpr std::array<std::array<std::uint8_t, 54>, 7> graphics {{
+            constexpr std::array<std::array<std::uint8_t, 54>, number_of_weekdays> graphics {{
                 {                                       // Sun
                     0b00000000, 0b00000000, 0b00000000,
                     0b00000000, 0b00000000, 0b00000000,
@@ -1691,12 +1693,14 @@ namespace graphics {
         }
 
         namespace month {
-            constexpr std::uint16_t fg_color_active {0xFFFF};
-            constexpr std::uint16_t bg_color_active {0x0000};
+            constexpr std::uint16_t fg_color_active {0x0000};
+            constexpr std::uint16_t bg_color_active {0xFFFF};
             constexpr std::uint16_t fg_color_inactive {0x0842};
             constexpr std::uint16_t bg_color_inactive {0x18C6};
 
-            constexpr std::array<st7789::Coordinates, 12> coordinates {
+            constexpr size_t number_of_months {12U};
+
+            constexpr std::array<st7789::Coordinates, number_of_months> coordinates {
                 st7789::Coordinates { 114, 81, 9, 18  },    // Jan
                 st7789::Coordinates { 124, 81, 10, 18  },   // Feb
                 st7789::Coordinates { 135, 81, 9, 18  },    // Mar
@@ -1711,7 +1715,7 @@ namespace graphics {
                 st7789::Coordinates { 229, 81, 9, 18  }     // Dec
             };
 
-            constexpr std::array<std::array<std::uint8_t, 54>, 12> graphics {{
+            constexpr std::array<std::array<std::uint8_t, 36>, number_of_months> graphics {{
                 {                           // Jan
                     0b00000000, 0b00000000,
                     0b00000000, 0b00000000,
