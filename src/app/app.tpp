@@ -88,8 +88,12 @@ namespace app {
         _draw_pressure_graph(display);
         _draw_calendar(display);
 
-        display.draw_monocolor_16bit(graphics::humidity::water_drop::outline::coordinates, graphics::humidity::water_drop::outline::graphics, graphics::humidity::water_drop::outline::color);
-        display.draw_monocolor_16bit(graphics::pressure::value::unit::coordinates, graphics::pressure::value::unit::graphics, graphics::pressure::value::unit::color);
+        if (auto status_code = display.draw_monocolor_16bit(graphics::humidity::water_drop::outline::coordinates, graphics::humidity::water_drop::outline::graphics, graphics::humidity::water_drop::outline::color); status_code != status::Status::OK) {
+            return status_code;
+        }
+        if (auto status_code = display.draw_monocolor_16bit(graphics::pressure::value::unit::coordinates, graphics::pressure::value::unit::graphics, graphics::pressure::value::unit::color); status_code != status::Status::OK) {
+            return status_code;
+        }
 
         return status::Status::OK;
     }
@@ -141,10 +145,34 @@ namespace app {
         }
 
         const size_t tenth_digit {day / 10U};
-        display.draw_bicolor_16bit(graphics::calendar::day::coordinates[std::to_underlying(graphics::calendar::day::DigitPosition::tenth)], graphics::calendar::digits_12::digits[tenth_digit], graphics::calendar::day::fg_color, graphics::calendar::day::bg_color);
+        if (auto status_code = display.draw_bicolor_16bit(graphics::calendar::day::coordinates[std::to_underlying(graphics::calendar::day::DigitPosition::tenth)], graphics::calendar::digits_12::digits[tenth_digit], graphics::calendar::day::fg_color, graphics::calendar::day::bg_color); status_code != status::Status::OK) {
+            return status_code;
+        }
 
         const size_t ones_digit {day % 10U};
-        display.draw_bicolor_16bit(graphics::calendar::day::coordinates[std::to_underlying(graphics::calendar::day::DigitPosition::ones)], graphics::calendar::digits_12::digits[ones_digit], graphics::calendar::day::fg_color, graphics::calendar::day::bg_color);
+        if (auto status_code = display.draw_bicolor_16bit(graphics::calendar::day::coordinates[std::to_underlying(graphics::calendar::day::DigitPosition::ones)], graphics::calendar::digits_12::digits[ones_digit], graphics::calendar::day::fg_color, graphics::calendar::day::bg_color); status_code != status::Status::OK) {
+            return status_code;
+        }
+
+        return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_weekday(DisplayType& display, const Weekday weekday) {
+        for (auto day {0U}; day < std::to_underlying(Weekday::number_of_weekdays); ++day) {
+            std::uint16_t fg_color;
+            std::uint16_t bg_color;
+            if (day == std::to_underlying(weekday)) {
+                fg_color = graphics::calendar::weekday::fg_color_active;
+                bg_color = graphics::calendar::weekday::bg_color_active;
+            } else {
+                fg_color = graphics::calendar::weekday::fg_color_inactive;
+                bg_color = graphics::calendar::weekday::bg_color_inactive;
+            }
+            if (auto status_code = display.draw_bicolor_16bit(graphics::calendar::weekday::coordinates[day], graphics::calendar::weekday::graphics[day], fg_color, bg_color); status_code != status::Status::OK) {
+                return status_code;
+            }
+        }
 
         return status::Status::OK;
     }

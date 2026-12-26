@@ -51,6 +51,22 @@ namespace app {
     };
 
     /**
+     * @brief The Weekday enum.
+     *
+     * Starting from Sunday to be in line with the RTC of the RP2040.
+     */
+    enum class Weekday : size_t {
+        Sunday = 0,
+        Monday = 1,
+        Tuesday = 2,
+        Wednesday = 3,
+        Thursday = 4,
+        Friday = 5,
+        Saturday = 6,
+        number_of_weekdays = 7
+    };
+
+    /**
      * @brief Initialize the display.
      *
      * The display is initialized by drawing the base layout of the graphical elements of the application.
@@ -60,6 +76,7 @@ namespace app {
      * @return status::Status The status code.
      * @retval status::Status::OK The display was initialized successfully.
      * @retval status::Status::ERROR_PARAM An invalid parameter was used.
+     * @retval Other error codes may be propagated from the underlying display driver.
      */
     template <DisplayTypeConcept DisplayType>
     status::Status display_init(DisplayType& display);
@@ -73,6 +90,7 @@ namespace app {
      * @return status::Status The status code.
      * @retval status::Status::OK The display was initialized successfully.
      * @retval status::Status::ERROR_PARAM An invalid parameter was used.
+     * @retval Other error codes may be propagated from draw_monocolor_16bit from the underlying display driver.
      */
     template <DisplayTypeConcept DisplayType>
     status::Status display_tvoc(DisplayType& display, std::uint16_t tvoc_ppb);
@@ -86,6 +104,7 @@ namespace app {
      * @return status::Status The status code.
      * @retval status::Status::OK The display was initialized successfully.
      * @retval status::Status::ERROR_PARAM An invalid parameter was used.
+     * @retval Other error codes may be propagated from draw_monocolor_16bit from the underlying display driver.
      */
     template <DisplayTypeConcept DisplayType>
     status::Status display_co2(DisplayType& display, std::uint16_t co2_ppm);
@@ -99,9 +118,24 @@ namespace app {
      * @return status::Status The status code.
      * @retval status::Status::OK The day was displayed successfully.
      * @retval status::Status::ERROR_PARAM An invalid day was specified.
+     * @retval Other error codes may be propagated from draw_bicolor_16bit from the underlying display driver.
      */
     template <DisplayTypeConcept DisplayType>
     status::Status display_day(DisplayType& display, std::uint8_t day);
+
+    /**
+     * @brief Shows the weekday on the display.
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @param weekday The weekday to display.
+     * @return status::Status The status code.
+     * @retval status::Status::OK The weekday was displayed successfully.
+     * @retval status::Status::ERROR_PARAM An invalid weekday was specified.
+     * @retval Other error codes may be propagated from draw_bicolor_16bit from the underlying display driver.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_weekday(DisplayType& display, Weekday weekday);
 
     /** @} */
 }
