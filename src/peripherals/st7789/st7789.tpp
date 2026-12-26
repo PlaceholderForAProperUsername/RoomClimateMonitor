@@ -131,7 +131,7 @@ namespace st7789 {
         if (auto status_code = this->send_cmd(commands::write_memory, color_data); status_code != status::Status::OK) {
             return status_code;
         }
-        for (auto i {0U}; i < static_cast<size_t>(width * height - 1); i++) {
+        for (auto i {0U}; i < static_cast<size_t>(width * height); i++) {
             if (auto status_code = this->send_cmd(commands::write_memory_continue, color_data); status_code != status::Status::OK) {
                 return status_code;
             }
