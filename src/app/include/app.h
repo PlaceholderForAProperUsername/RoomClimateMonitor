@@ -90,6 +90,19 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     status::Status display_co2(DisplayType& display, std::uint16_t co2_ppm);
 
+    /**
+     * @brief Shows the day on the display.
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @param day The day as an integer (1-31).
+     * @return status::Status The status code.
+     * @retval status::Status::OK The day was displayed successfully.
+     * @retval status::Status::ERROR_PARAM An invalid day was specified.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_day(DisplayType& display, std::uint8_t day);
+
     /** @} */
 }
 

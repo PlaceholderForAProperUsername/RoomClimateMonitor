@@ -64,6 +64,15 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     void _draw_pressure_graph(DisplayType& display);
 
+    /**
+     * @brief Draws the basic layout of the calendar.
+     *
+     * @tparam DisplayType The type of the display.
+     * @param display The display object.
+     */
+    template <DisplayTypeConcept DisplayType>
+    void _draw_calendar(DisplayType& display);
+
 
     template <DisplayTypeConcept DisplayType>
     status::Status display_init(DisplayType& display) {
@@ -77,8 +86,9 @@ namespace app {
         _draw_frame(display);
         _draw_thermometer(display);
         _draw_pressure_graph(display);
+        _draw_calendar(display);
 
-        display.draw_monocolor_16bit(graphics::water_drop::outline::coordinates, graphics::water_drop::outline::graphics, graphics::water_drop::outline::color);
+        display.draw_monocolor_16bit(graphics::humidity::water_drop::outline::coordinates, graphics::humidity::water_drop::outline::graphics, graphics::humidity::water_drop::outline::color);
         display.draw_monocolor_16bit(graphics::pressure::value::unit::coordinates, graphics::pressure::value::unit::graphics, graphics::pressure::value::unit::color);
 
         return status::Status::OK;
@@ -122,6 +132,21 @@ namespace app {
             tvoc_level_color = graphics::iaq::IaqLevel::very_poor;
         }
         return display.draw_monocolor_16bit(graphics::iaq::co2::coordinates, graphics::iaq::co2::graphics, std::to_underlying(tvoc_level_color));
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_day(DisplayType& display, const std::uint8_t day) {
+        if ((day < 1) || (day > 31)) {
+            return status::Status::ERROR_PARAM;
+        }
+
+        const size_t tenth_digit {day / 10U};
+        display.draw_bicolor_16bit(graphics::calendar::day::coordinates[std::to_underlying(graphics::calendar::day::DigitPosition::tenth)], graphics::calendar::digits_12::digits[tenth_digit], graphics::calendar::day::fg_color, graphics::calendar::day::bg_color);
+
+        const size_t ones_digit {day % 10U};
+        display.draw_bicolor_16bit(graphics::calendar::day::coordinates[std::to_underlying(graphics::calendar::day::DigitPosition::ones)], graphics::calendar::digits_12::digits[ones_digit], graphics::calendar::day::fg_color, graphics::calendar::day::bg_color);
+
+        return status::Status::OK;
     }
 
     template <DisplayTypeConcept DisplayType>
@@ -180,6 +205,33 @@ namespace app {
         for (const auto coordinate : graphics::pressure::graph::hour_separators::coordinates) {
             display.draw_monocolor_16bit(coordinate, graphics::pressure::graph::hour_separators::graphics, graphics::pressure::graph::hour_separators::color);
         }
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    void _draw_calendar(DisplayType& display) {
+        constexpr std::uint16_t separator_color {0xFFFFU};
+        constexpr std::uint16_t separator_thickness {1U};
+        constexpr std::uint16_t separator_length {18U};
+        constexpr std::array<std::uint16_t, 7> weekday_separator_x { 101U, 120U, 140U, 159U, 179U, 199U, 218U };
+        for (const auto x : weekday_separator_x) {
+            constexpr std::uint16_t weekday_separator_y {61U};
+            display.draw_rectangle_16bit(x, weekday_separator_y, separator_thickness, separator_length, separator_color);
+        }
+        constexpr std::array<std::uint16_t, 12> month_separator_x { 113U, 123U, 134U, 144U, 155U, 165U, 176U, 186U, 196U, 207U, 217U, 228U };
+        for (const auto x : month_separator_x) {
+            constexpr std::uint16_t month_separator_y {81U};
+            display.draw_rectangle_16bit(x, month_separator_y, separator_thickness, separator_length, separator_color);
+        }
+
+        for (auto i {0U}; i < graphics::calendar::weekday::number_of_weekdays; ++i) {
+            display.draw_bicolor_16bit(graphics::calendar::weekday::coordinates[i], graphics::calendar::weekday::graphics[i], graphics::calendar::weekday::fg_color_inactive, graphics::calendar::weekday::bg_color_inactive);
+        }
+        for (auto i {0U}; i < graphics::calendar::month::number_of_months; ++i) {
+            display.draw_bicolor_16bit(graphics::calendar::month::coordinates[i], graphics::calendar::month::graphics[i], graphics::calendar::month::fg_color_inactive, graphics::calendar::month::bg_color_inactive);
+        }
+
+        display_day(display, 01);
+        // Todo: Add default value for year
     }
 
     /** @} */
