@@ -63,7 +63,23 @@ namespace app {
         Thursday = 4,
         Friday = 5,
         Saturday = 6,
-        number_of_weekdays = 7
+        number_of_weekdays
+    };
+
+    enum class Month : size_t {
+        January = 0,
+        February = 1,
+        March = 2,
+        April = 3,
+        May = 4,
+        June = 5,
+        July = 6,
+        August = 7,
+        September = 8,
+        October = 9,
+        November = 10,
+        December = 11,
+        number_of_months
     };
 
     /**
@@ -136,6 +152,20 @@ namespace app {
      */
     template <DisplayTypeConcept DisplayType>
     status::Status display_weekday(DisplayType& display, Weekday weekday);
+
+    /**
+     * @brief Shows the month on the display.
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @param month The month to display.
+     * @return status::Status The status code.
+     * @retval status::Status::OK The month was displayed successfully.
+     * @retval status::Status::ERROR_PARAM An invalid month was specified.
+     * @retval Other error codes may be propagated from draw_bicolor_16bit from the underlying display driver.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_month(DisplayType& display, Month month);
 
     /** @} */
 }

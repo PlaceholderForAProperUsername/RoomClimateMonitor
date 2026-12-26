@@ -159,6 +159,9 @@ namespace app {
 
     template <DisplayTypeConcept DisplayType>
     status::Status display_weekday(DisplayType& display, const Weekday weekday) {
+        if (weekday >= Weekday::number_of_weekdays ) {
+            return status::Status::ERROR_PARAM;
+        }
         for (auto day {0U}; day < std::to_underlying(Weekday::number_of_weekdays); ++day) {
             std::uint16_t fg_color;
             std::uint16_t bg_color;
@@ -170,6 +173,30 @@ namespace app {
                 bg_color = graphics::calendar::weekday::bg_color_inactive;
             }
             if (auto status_code = display.draw_bicolor_16bit(graphics::calendar::weekday::coordinates[day], graphics::calendar::weekday::graphics[day], fg_color, bg_color); status_code != status::Status::OK) {
+                return status_code;
+            }
+        }
+
+        return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_month(DisplayType& display, const Month month) {
+        if (month >= Month::number_of_months ) {
+            return status::Status::ERROR_PARAM;
+        }
+
+        for (auto m {0U}; m < std::to_underlying(Month::number_of_months); ++m) {
+            std::uint16_t fg_color;
+            std::uint16_t bg_color;
+            if (m == std::to_underlying(month)) {
+                fg_color = graphics::calendar::month::fg_color_active;
+                bg_color = graphics::calendar::month::bg_color_active;
+            } else {
+                fg_color = graphics::calendar::month::fg_color_inactive;
+                bg_color = graphics::calendar::month::bg_color_inactive;
+            }
+            if (auto status_code = display.draw_bicolor_16bit(graphics::calendar::month::coordinates[m], graphics::calendar::month::graphics[m], fg_color, bg_color); status_code != status::Status::OK) {
                 return status_code;
             }
         }
