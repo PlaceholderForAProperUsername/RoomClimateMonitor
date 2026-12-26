@@ -1523,7 +1523,14 @@ namespace graphics {
         }
 
         namespace day {
-            constexpr std::uint16_t color {0xFFFF};
+            constexpr std::uint16_t fg_color {0xFFFF};
+            constexpr std::uint16_t bg_color {0x0000};
+
+            enum class DigitPosition : size_t {
+                tenth = 0U,
+                ones = 1U
+            };
+
             constexpr std::array<st7789::Coordinates, 2> coordinates {{
                 st7789::Coordinates {85U, 64U, digits_12::width, digits_12::height},  // tens
                 st7789::Coordinates {92U, 64U, digits_12::width, digits_12::height}   // ones
@@ -1960,7 +1967,16 @@ namespace graphics {
         }
 
         namespace year {
-            constexpr std::uint16_t color {0xFFFF};
+            constexpr std::uint16_t fg_color {0xFFFF};
+            constexpr std::uint16_t bg_color {0x0000};
+
+            enum class DigitPosition : size_t {
+                thousands = 0U,
+                hundreds = 1U,
+                tenth = 2U,
+                ones = 3U
+            };
+
             constexpr std::array<st7789::Coordinates, 4> coordinates {{
                 st7789::Coordinates {84U, 84U, digits_12::width, digits_12::height},  // thousands
                 st7789::Coordinates {91U, 84U, digits_12::width, digits_12::height},  // hundreds
