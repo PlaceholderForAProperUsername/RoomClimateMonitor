@@ -205,6 +205,25 @@ namespace app {
     }
 
     template <DisplayTypeConcept DisplayType>
+    status::Status display_year(DisplayType& display, std::uint16_t year) {
+        if (year < 2026 || year > 2100) { // this line was written in 2026, therefore an earlier year is not possible and a year later than 2100 is unrealistic
+            return status::Status::ERROR_PARAM;
+        }
+        constexpr size_t num_digits {4U};
+        size_t digit_divisor {1000U}; // used to get the current digit
+        for (size_t digit_pos {0U}; digit_pos < num_digits; ++digit_pos) {
+            const size_t digit = year / digit_divisor;
+            year %= digit_divisor;
+            digit_divisor /= 10U;
+            if (auto status_code = display.draw_bicolor_16bit(graphics::calendar::year::coordinates[digit_pos], graphics::calendar::digits_12::digits[digit], graphics::calendar::year::fg_color, graphics::calendar::year::bg_color); status_code != status::Status::OK) {
+                return status_code;
+            }
+        }
+
+        return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
     void _draw_thermometer(DisplayType& display) {
         auto outline_color = graphics::thermometer::outline::color;
         display.draw_monocolor_16bit(graphics::thermometer::outline::coordinates, graphics::thermometer::outline::graphics, outline_color);
@@ -286,7 +305,7 @@ namespace app {
         }
 
         display_day(display, 01);
-        // Todo: Add default value for year
+        display_year(display, 2026);
     }
 
     /** @} */

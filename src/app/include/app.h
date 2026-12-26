@@ -167,6 +167,20 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     status::Status display_month(DisplayType& display, Month month);
 
+    /**
+     * @brief Shows the year on the display.
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @param year The year to display.
+     * @return status::Status The status code.
+     * @retval status::Status::OK The year was displayed successfully.
+     * @retval status::Status::ERROR_PARAM An invalid year was specified.
+     * @retval Other error codes may be propagated from draw_bicolor_16bit from the underlying display driver.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_year(DisplayType& display, std::uint16_t year);
+
     /** @} */
 }
 
