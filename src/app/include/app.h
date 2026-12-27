@@ -181,6 +181,21 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     status::Status display_year(DisplayType& display, std::uint16_t year);
 
+    /**
+     * @brief Shows the humidity on the display.
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @param humidity_percent The humidity in percent to display.
+     * @return status::Status The status code.
+     * @retval status::Status::OK The humidity was displayed successfully.
+     * @retval status::Status::ERROR_PARAM An invalid humidity percent was specified. Valid values are 0-100.
+     * @retval status::Status::ERROR_GENERIC An error occurred while drawing the digits of the humidity value.
+     * @retval Other error codes may be propagated from draw_monocolor_16bit from the underlying display driver.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_humidity(DisplayType& display, std::uint8_t humidity_percent);
+
     /** @} */
 }
 

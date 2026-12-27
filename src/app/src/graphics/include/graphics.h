@@ -479,8 +479,10 @@ namespace graphics {
             }
 
             namespace filling {
-                constexpr std::uint16_t color {0x9101};
-                constexpr st7789::Coordinates coordinates {93U, 104U, 45U, 59U};
+                constexpr std::uint16_t filling_color {0x9101};
+                constexpr std::uint16_t empty_color {0x0000};
+                constexpr st7789::Coordinates coordinates { 96, 111, 39, 50 };
+                constexpr size_t bytes_per_row {5U};
                 constexpr std::array<std::uint8_t, 250> graphics {
                     0b00000000, 0b00000000, 0b00010000, 0b00000000, 0b00000000, // row 0
                     0b00000000, 0b00000000, 0b00010000, 0b00000000, 0b00000000, // row 1

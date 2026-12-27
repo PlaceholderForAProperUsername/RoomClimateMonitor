@@ -25,7 +25,9 @@
 #ifndef ROOMCLIMATEMONITOR_APP_TPP
 #define ROOMCLIMATEMONITOR_APP_TPP
 
+#include <algorithm>
 #include <array>
+#include <span>
 
 #include "app.h"
 #include "graphics.h"
@@ -219,6 +221,48 @@ namespace app {
                 return status_code;
             }
         }
+
+        return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_humidity(DisplayType& display, std::uint8_t humidity_percent) {
+        if (humidity_percent > 100) {
+            return status::Status::ERROR_PARAM;
+        }
+        namespace water_drop_filling = graphics::humidity::water_drop::filling;
+        auto filling_graphics {water_drop_filling::graphics};
+        std::span<std::uint8_t> graphics_span {filling_graphics};
+        const size_t fill_level {humidity_percent / 2U}; // every row in the graphic correspond to 2 percent, meaning 50% humidity equals to 25 rows of filling.
+        const size_t empty_level {water_drop_filling::coordinates.height - fill_level};
+        // first section of the graphics area is used to display the empty portion of the water drop and the rest is used to display the filled portion of the water drop. The separator idx is therefore equal to the number of elements in the first half
+        const size_t separator_idx {empty_level * water_drop_filling::bytes_per_row};
+        if (empty_level > 0) {
+            auto graphics_empty = graphics_span.subspan(0, separator_idx );
+            display.draw_monocolor_16bit(water_drop_filling::coordinates.x, water_drop_filling::coordinates.y, water_drop_filling::coordinates.width, empty_level, graphics_empty, water_drop_filling::empty_color);
+        }
+        const size_t num_elements_filled {water_drop_filling::graphics.size() - separator_idx};
+        if (fill_level > 0) {
+            auto graphics_filled = graphics_span.subspan(separator_idx, num_elements_filled); // separator idx is equal to the elements in the empty part
+            display.draw_monocolor_16bit(water_drop_filling::coordinates.x, water_drop_filling::coordinates.y + empty_level, water_drop_filling::coordinates.width, fill_level, graphics_filled, water_drop_filling::filling_color);
+        }
+
+        bool non_zero_digit_encountered {false};
+        if (humidity_percent == 100) { // only draw hundreds digit if relevant, no leading zeros
+            non_zero_digit_encountered = true;
+            humidity_percent -= 100; // no need to calculate the hundreds, as 100 is the only legitimate value in the hundreds
+            display.draw_monocolor_16bit(graphics::humidity::value::coordinates[0], graphics::humidity::digits_14::digits[1], graphics::humidity::value::color);
+        }
+        if (humidity_percent >= 10 || non_zero_digit_encountered) { // check so no leading zero is drawn
+            const size_t digit {humidity_percent / 10U};
+            humidity_percent -= (10U * digit); // RP2040 has no div/mod assembly instruction
+            display.draw_monocolor_16bit(graphics::humidity::value::coordinates[1], graphics::humidity::digits_14::digits[digit], graphics::humidity::value::color);
+        }
+        if (humidity_percent >= 10) {
+            return status::Status::ERROR_GENERIC; // humidity should be a single digit at this point
+        }
+        display.draw_monocolor_16bit(graphics::humidity::value::coordinates[2], graphics::humidity::digits_14::digits[humidity_percent], graphics::humidity::value::color);
+        display.draw_monocolor_16bit(graphics::humidity::unit::coordinates, graphics::humidity::unit::graphics, graphics::humidity::unit::color);
 
         return status::Status::OK;
     }
