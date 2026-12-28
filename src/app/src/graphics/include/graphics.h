@@ -67,10 +67,23 @@ namespace graphics {
              */
             namespace background_filling_bottom {
                 constexpr std::uint16_t color {0x8719};
-                constexpr st7789::Coordinates coordinates {36U, 207U, 21U, 21U};
-                extern const std::array<std::uint8_t, 63> graphics;
+                constexpr st7789::Coordinates coordinates { 36, 203, 21, 25 };
+                extern const std::array<std::uint8_t, 75> graphics;
             }
 
+            /**
+             * @brief Parameters to fill the thermometer tube with the background color.
+             *
+             * The tube is rectangle, therefore no graphics data is needed, as there is a function to draw a rectangle.
+             */
+            namespace background_filling_tube {
+                constexpr std::uint16_t color {0x8719};
+                constexpr st7789::Coordinates coordinates { 42, 140, 9, 63 };
+            }
+
+            /**
+             * @brief Graphics and parameters to draw the thermometer tip with the background color.
+             */
             namespace background_filling_top {
                 constexpr st7789::Coordinates coordinates { 43, 137, 7, 3 };
                 constexpr std::uint16_t color {0x8719};
@@ -79,12 +92,21 @@ namespace graphics {
             }
 
             /**
+             * @brief Parameters to fill the thermometer measurement tube.
+             */
+            namespace filling_tube {
+                constexpr st7789::Coordinates coordinates { 44, 143, 5, 60 };
+                constexpr std::uint16_t bg_color {0x8719};
+                constexpr std::uint16_t fg_color {0x89F2};
+            }
+
+            /**
              * @brief Contains graphics data for the red thermometer bulb filling.
              */
             namespace filling_bottom {
                 constexpr std::uint16_t color {0x89F2};
-                constexpr st7789::Coordinates coordinates {38U, 207U, 17U, 19U};
-                extern const std::array<std::uint8_t, 57> graphics;
+                constexpr st7789::Coordinates coordinates { 36, 203, 21, 25 };
+                extern const std::array<std::uint8_t, 75> graphics;
             }
         }
 
