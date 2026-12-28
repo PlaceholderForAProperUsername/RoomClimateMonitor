@@ -110,8 +110,27 @@ namespace graphics {
             }
         }
 
+        /**
+         * @brief Graphics data and parameters to display the temperature value.
+         */
         namespace value {
+            /**
+             * @brief Graphics and parameters to display the temperature unit °C.
+             */
+            namespace unit {
+                constexpr st7789::Coordinates coordinates { 65, 108, 18, 20 };
+                constexpr std::uint16_t color {0xFFFF};
 
+                extern const std::array<std::uint8_t, 60> graphics;
+            }
+
+            /**
+             * @brief Parameters to display the decimal dot.
+             */
+            namespace decimal_dot {
+                constexpr st7789::Coordinates coordinates { 47, 126, 2, 2 };
+                constexpr std::uint16_t color {0xFFFF};
+            }
         }
     }
 

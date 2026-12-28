@@ -96,6 +96,12 @@ namespace app {
         if (auto status_code = display.draw_monocolor_16bit(graphics::pressure::value::unit::coordinates, graphics::pressure::value::unit::graphics, graphics::pressure::value::unit::color); status_code != status::Status::OK) {
             return status_code;
         }
+        if (auto status_code = display.draw_monocolor_16bit(graphics::temperature::value::unit::coordinates, graphics::temperature::value::unit::graphics, graphics::temperature::value::unit::color); status_code != status::Status::OK) {
+            return status_code;
+        }
+        if (auto status_code = display.draw_rectangle_16bit(graphics::temperature::value::decimal_dot::coordinates, graphics::temperature::value::decimal_dot::color); status_code != status::Status::OK) {
+            return status_code;
+        }
 
         return status::Status::OK;
     }
