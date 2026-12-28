@@ -231,8 +231,7 @@ namespace app {
             return status::Status::ERROR_PARAM;
         }
         namespace water_drop_filling = graphics::humidity::water_drop::filling;
-        auto filling_graphics {water_drop_filling::graphics};
-        std::span<std::uint8_t> graphics_span {filling_graphics};
+        const std::span<const std::uint8_t> graphics_span {water_drop_filling::graphics};
         const size_t fill_level {humidity_percent / 2U}; // every row in the graphic correspond to 2 percent, meaning 50% humidity equals to 25 rows of filling.
         const size_t empty_level {water_drop_filling::coordinates.height - fill_level};
         // first section of the graphics area is used to display the empty portion of the water drop and the rest is used to display the filled portion of the water drop. The separator idx is therefore equal to the number of elements in the first half
@@ -247,10 +246,10 @@ namespace app {
             display.draw_monocolor_16bit(water_drop_filling::coordinates.x, water_drop_filling::coordinates.y + empty_level, water_drop_filling::coordinates.width, fill_level, graphics_filled, water_drop_filling::filling_color);
         }
 
-        bool non_zero_digit_encountered {false};
+        bool non_zero_digit_encountered {false}; // used to check if the tenth digit should be drawn if the tenth digit is zero
         if (humidity_percent == 100) { // only draw hundreds digit if relevant, no leading zeros
             non_zero_digit_encountered = true;
-            humidity_percent -= 100; // no need to calculate the hundreds, as 100 is the only legitimate value in the hundreds
+            humidity_percent = 0; // no need to calculate the hundreds, as 100 is the only legitimate value in the hundreds and therefore the remaining digits are 0
             display.draw_monocolor_16bit(graphics::humidity::value::coordinates[0], graphics::humidity::digits_14::digits[1], graphics::humidity::value::color);
         }
         if (humidity_percent >= 10 || non_zero_digit_encountered) { // check so no leading zero is drawn
@@ -261,27 +260,27 @@ namespace app {
         if (humidity_percent >= 10) {
             return status::Status::ERROR_GENERIC; // humidity should be a single digit at this point
         }
-        display.draw_monocolor_16bit(graphics::humidity::value::coordinates[2], graphics::humidity::digits_14::digits[humidity_percent], graphics::humidity::value::color);
-        display.draw_monocolor_16bit(graphics::humidity::unit::coordinates, graphics::humidity::unit::graphics, graphics::humidity::unit::color);
+        if (auto status_code = display.draw_monocolor_16bit(graphics::humidity::value::coordinates[2], graphics::humidity::digits_14::digits[humidity_percent], graphics::humidity::value::color); status_code != status::Status::OK) {
+            return status_code;
+        }
+        if (auto status_code = display.draw_monocolor_16bit(graphics::humidity::unit::coordinates, graphics::humidity::unit::graphics, graphics::humidity::unit::color); status_code != status::Status::OK) {
+            return status_code;
+        }
 
         return status::Status::OK;
     }
 
     template <DisplayTypeConcept DisplayType>
     void _draw_thermometer(DisplayType& display) {
-        auto outline_color = graphics::thermometer::outline::color;
-        display.draw_monocolor_16bit(graphics::thermometer::outline::coordinates, graphics::thermometer::outline::graphics, outline_color);
-        auto filling_color = graphics::thermometer::filling_bottom::color;
-        display.draw_monocolor_16bit(graphics::thermometer::filling_bottom::coordinates, graphics::thermometer::filling_bottom::graphics, filling_color);
-        auto background_filling_color = graphics::thermometer::background_filling_bottom::color;
-        display.draw_monocolor_16bit(graphics::thermometer::background_filling_bottom::coordinates, graphics::thermometer::background_filling_bottom::graphics, background_filling_color);
+        auto outline_color = graphics::temperature::thermometer::outline::color;
+        display.draw_monocolor_16bit(graphics::temperature::thermometer::outline::coordinates, graphics::temperature::thermometer::outline::graphics, outline_color);
+        auto filling_color = graphics::temperature::thermometer::filling_bottom::color;
+        display.draw_monocolor_16bit(graphics::temperature::thermometer::filling_bottom::coordinates, graphics::temperature::thermometer::filling_bottom::graphics, filling_color);
+        auto background_filling_color = graphics::temperature::thermometer::background_filling_bottom::color;
+        display.draw_monocolor_16bit(graphics::temperature::thermometer::background_filling_bottom::coordinates, graphics::temperature::thermometer::background_filling_bottom::graphics, background_filling_color);
 
-        constexpr st7789::Coordinates tube {42U, 140U, 9U, 67U};
-        display.draw_rectangle_16bit(tube, background_filling_color);
-        constexpr st7789::Coordinates tube_top_bar {45U, 137U, 3U, 1U};
-        display.draw_rectangle_16bit(tube_top_bar, background_filling_color);
-        constexpr st7789::Coordinates tube_mid_bar {43U, 138U, 7U, 2U};
-        display.draw_rectangle_16bit(tube_mid_bar, background_filling_color);
+        display.draw_rectangle_16bit(graphics::temperature::thermometer::background_filling_tube::coordinates, background_filling_color);
+        display.draw_monocolor_16bit(graphics::temperature::thermometer::background_filling_top::coordinates, graphics::temperature::thermometer::background_filling_top::graphics, background_filling_color);
     }
 
     template <DisplayTypeConcept DisplayType>
