@@ -58,8 +58,8 @@ namespace graphics {
              */
             namespace outline {
                 constexpr std::uint16_t color {0xFFFF};
-                constexpr st7789::Coordinates coordinates {11U, 135U, 70U, 95U};
-                extern const std::array<std::uint8_t, 855> graphics;
+                constexpr st7789::Coordinates coordinates { 14, 135, 64, 95 };
+                extern const std::array<std::uint8_t, 760> graphics;
             }
 
             /**
