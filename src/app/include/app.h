@@ -196,8 +196,19 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     status::Status display_humidity(DisplayType& display, std::uint8_t humidity_percent);
 
+    /**
+     * @brief Shows the temperature value and adjust the thermometer.
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @param temperature_celsius The temperature in °C in integer format. The temperature value is in the format IIFF, with I = integer part and F = fractional part
+     * @return status::Status The status code
+     * @retval status::Status::OK The temperature was displayed successfully.
+     * @retval status::Status::ERROR_PARAM An invalid temperature value was specified.
+     * @retval Other error codes may be propagated from draw_bicolor_16bit and draw_rectangle_16bit from the underlying display driver.
+     */
     template <DisplayTypeConcept DisplayType>
-    status::Status display_temperature(DisplayType& display, std::int16_t temperature_celsius);
+    status::Status display_temperature(DisplayType& display, std::int32_t temperature_celsius);
 
     /** @} */
 }

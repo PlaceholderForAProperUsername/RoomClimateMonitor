@@ -88,7 +88,20 @@ namespace app {
      * @retval Other error codes may be propagated from draw_rectangle_16bit and draw_bicolor_16bit from the underlying display driver.
      */
     template <DisplayTypeConcept DisplayType>
-    status::Status _draw_temperature_value(DisplayType& display, std::int16_t temperature_celsius);
+    status::Status _draw_temperature_value(DisplayType& display, std::int32_t temperature_celsius);
+
+    /**
+     * @brief Updates the thermometer to display the temperature.
+     *
+     * @tparam DisplayType The type of the display.
+     * @param display The display object.
+     * @param temperature_celsius The temperature in °C in integer format. The temperature value is in the format IIFF, with I = integer part and F = fractional part
+     * @return status::Status The status code.
+     * @retval status::Status::OK The temperature value was drawn successfully.
+     * @retval Other error codes may be propagated from draw_rectangle_16bit from the underlying display driver.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status _draw_thermometer_value(DisplayType& display, std::int32_t temperature_celsius);
 
 
     template <DisplayTypeConcept DisplayType>
@@ -122,7 +135,7 @@ namespace app {
     }
 
     template <DisplayTypeConcept DisplayType>
-    status::Status display_tvoc(DisplayType& display, std::uint16_t tvoc_ppb) {
+    status::Status display_tvoc(DisplayType& display, const std::uint16_t tvoc_ppb) {
         if (display.get_dimensions().first < 240 && display.get_dimensions().second < 240) {
             return status::Status::ERROR_PARAM;
         }
@@ -142,7 +155,7 @@ namespace app {
     }
 
     template <DisplayTypeConcept DisplayType>
-    status::Status display_co2(DisplayType& display, std::uint16_t co2_ppm) {
+    status::Status display_co2(DisplayType& display, const std::uint16_t co2_ppm) {
         if (display.get_dimensions().first < 240 && display.get_dimensions().second < 240) {
             return status::Status::ERROR_PARAM;
         }
@@ -292,8 +305,15 @@ namespace app {
     }
 
     template <DisplayTypeConcept DisplayType>
-    status::Status display_temperature(DisplayType& display, std::int16_t temperature_celsius) {
+    status::Status display_temperature(DisplayType& display, std::int32_t temperature_celsius) {
+        // only double-digit temperatures can be displayed, given the format the temperature is expected in, the maximum value is 9999 (representing 99.99 °C) and the minimum value is -9999 (representing -99.99°C)
+        if (temperature_celsius > 9999 || temperature_celsius < -9999) {
+            return status::Status::ERROR_PARAM;
+        }
         if (auto status_code = _draw_temperature_value(display, temperature_celsius); status_code != status::Status::OK) {
+            return status_code;
+        }
+        if (auto status_code = _draw_thermometer_value(display, temperature_celsius); status_code != status::Status::OK) {
             return status_code;
         }
 
@@ -382,8 +402,8 @@ namespace app {
     }
 
     template <DisplayTypeConcept DisplayType>
-    status::Status _draw_temperature_value(DisplayType& display, std::int16_t temperature_celsius) {
-        temperature_celsius = static_cast<std::int16_t>(temperature_celsius  / 10); // only 1 decimal fraction value will be displayed
+    status::Status _draw_temperature_value(DisplayType& display, std::int32_t temperature_celsius) {
+        temperature_celsius = temperature_celsius  / 10; // only 1 decimal fraction value will be displayed
 
         // draw minus sign if below 0 or clear the area
         if (temperature_celsius < 0) {
@@ -397,14 +417,50 @@ namespace app {
             }
         }
 
-        std::int16_t divisor {100};
+        auto divisor {100};
         for (auto digit_num {0U}; digit_num < 3; ++digit_num) {
-            const auto digit {static_cast<std::int16_t>(temperature_celsius / divisor)};
-            temperature_celsius = static_cast<std::int16_t>(temperature_celsius % divisor);
+            const auto digit {temperature_celsius / divisor};
+            temperature_celsius = temperature_celsius % divisor;
             divisor /= 10;
             if (auto status_code = display.draw_bicolor_16bit(graphics::temperature::value::digits::coordinates[digit_num], graphics::digits_20::digits[digit], graphics::digits_20::digit_color, graphics::digits_20::background_color); status_code != status::Status::OK) {
                 return status_code;
             }
+        }
+
+        return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status _draw_thermometer_value(DisplayType& display, std::int32_t temperature_celsius) {
+        constexpr auto rows_per_celsius {2}; // one row of the thermometer equals 0.5 °C
+        constexpr auto divisor {100};
+        constexpr auto min_degree_celsius {1000}; // the thermometer only displays a minimum value of 10 °C, a room should not be cooler under normal circumstances.
+        constexpr auto max_degree_celsius {4000}; // the thermometer only displays a maximum value of 40 °C.
+        std::uint16_t fill_level {0U};
+        if (temperature_celsius > max_degree_celsius) {
+            temperature_celsius = max_degree_celsius;
+        }
+        if (temperature_celsius >= min_degree_celsius) {
+            fill_level = ((temperature_celsius - min_degree_celsius) * rows_per_celsius) / divisor;
+        }
+        const std::uint16_t empty_height {static_cast<std::uint16_t>(graphics::temperature::thermometer::filling_tube::coordinates.height - fill_level)};
+        const st7789::Coordinates empty_tube_coords {
+            graphics::temperature::thermometer::filling_tube::coordinates.x,
+            graphics::temperature::thermometer::filling_tube::coordinates.y,
+            graphics::temperature::thermometer::filling_tube::coordinates.width,
+            empty_height
+        };
+        if (auto status_code = display.draw_rectangle_16bit(empty_tube_coords, graphics::temperature::thermometer::filling_tube::bg_color); status_code != status::Status::OK) {
+            return status_code;
+        }
+        const st7789::Coordinates filled_tube_coords {
+            graphics::temperature::thermometer::filling_tube::coordinates.x,
+            static_cast<std::uint16_t>(graphics::temperature::thermometer::filling_tube::coordinates.y + empty_height),
+            graphics::temperature::thermometer::filling_tube::coordinates.width,
+            fill_level
+        };
+        if (auto status_code = display.draw_rectangle_16bit(filled_tube_coords, graphics::temperature::thermometer::filling_tube::fg_color); status_code != status::Status::OK) {
+            return status_code;
         }
 
         return status::Status::OK;
