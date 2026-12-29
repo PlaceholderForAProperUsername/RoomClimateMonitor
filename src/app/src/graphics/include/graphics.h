@@ -131,6 +131,31 @@ namespace graphics {
                 constexpr st7789::Coordinates coordinates { 47, 126, 2, 2 };
                 constexpr std::uint16_t color {0xFFFF};
             }
+
+            /**
+             * @brief Parameters to display the minus sign.
+             *
+             * The minus sign is a rectangle and there is a dedicated function to draw rectangles, therefore no need to
+             * store graphics information.
+             */
+            namespace minus_sign {
+                constexpr st7789::Coordinates coordinates { 8, 117, 10, 2 };
+                constexpr std::uint16_t color {0xFFFF};
+            }
+
+            /**
+             * @brief Parameters to display the digits.
+             *
+             * The digit font used is @see digits_20
+             */
+            namespace digits {
+                constexpr std::array<st7789::Coordinates, 3> coordinates {{
+                    st7789::Coordinates{ 21, 108, digits_20::width, digits_20::height },     // tens
+                    st7789::Coordinates{ 34, 108, digits_20::width, digits_20::height },     // ones
+                    st7789::Coordinates{ 52, 108, digits_20::width, digits_20::height }      // decimal
+                }};
+                constexpr std::uint16_t color {0xFFFF};
+            }
         }
     }
 
