@@ -44,6 +44,8 @@ namespace graphics {
     namespace digits_20 {
         constexpr std::uint16_t height {20};
         constexpr std::uint16_t width {10};
+        constexpr std::uint16_t digit_color {0xFFFF};
+        constexpr std::uint16_t background_color {0x0000};
 
         extern const std::array<std::array<std::uint8_t, 40>, 10> digits;
     }
@@ -414,8 +416,6 @@ namespace graphics {
                     st7789::Coordinates { 173, 104, digits_20::width, digits_20::height },  // tens hPa
                     st7789::Coordinates { 185, 104, digits_20::width, digits_20::height }   // ones hPa
                 };
-                constexpr std::uint16_t digit_color {0xFFFF};
-                constexpr std::uint16_t background_color {0x0000};
             }
         }
     }
