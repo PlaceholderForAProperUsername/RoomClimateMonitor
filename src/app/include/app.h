@@ -196,6 +196,9 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     status::Status display_humidity(DisplayType& display, std::uint8_t humidity_percent);
 
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_temperature(DisplayType& display, std::int16_t temperature_celsius);
+
     /** @} */
 }
 

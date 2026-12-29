@@ -75,6 +75,21 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     void _draw_calendar(DisplayType& display);
 
+    /**
+     * @brief Draws the temperature value on the display.
+     *
+     * This function is called by @see display_temperature
+     *
+     * @tparam DisplayType The type of the display.
+     * @param display The display object.
+     * @param temperature_celsius The temperature in °C in integer format. The temperature value is in the format IIFF, with I = integer part and F = fractional part
+     * @return status::Status The status code.
+     * @retval status::Status::OK The temperature value was drawn successfully.
+     * @retval Other error codes may be propagated from draw_rectangle_16bit and draw_bicolor_16bit from the underlying display driver.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status _draw_temperature_value(DisplayType& display, std::int16_t temperature_celsius);
+
 
     template <DisplayTypeConcept DisplayType>
     status::Status display_init(DisplayType& display) {
@@ -277,6 +292,15 @@ namespace app {
     }
 
     template <DisplayTypeConcept DisplayType>
+    status::Status display_temperature(DisplayType& display, std::int16_t temperature_celsius) {
+        if (auto status_code = _draw_temperature_value(display, temperature_celsius); status_code != status::Status::OK) {
+            return status_code;
+        }
+
+        return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
     void _draw_thermometer(DisplayType& display) {
         auto outline_color = graphics::temperature::thermometer::outline::color;
         display.draw_monocolor_16bit(graphics::temperature::thermometer::outline::coordinates, graphics::temperature::thermometer::outline::graphics, outline_color);
@@ -355,6 +379,35 @@ namespace app {
 
         display_day(display, 01);
         display_year(display, 2026);
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status _draw_temperature_value(DisplayType& display, std::int16_t temperature_celsius) {
+        temperature_celsius = static_cast<std::int16_t>(temperature_celsius  / 10); // only 1 decimal fraction value will be displayed
+
+        // draw minus sign if below 0 or clear the area
+        if (temperature_celsius < 0) {
+            if (auto status_code = display.draw_rectangle_16bit(graphics::temperature::value::minus_sign::coordinates, graphics::temperature::value::minus_sign::color); status_code != status::Status::OK) {
+                return status_code;
+            }
+            temperature_celsius *= (-1); // further processing need the absolute value
+        } else {
+            if (auto status_code = display.draw_rectangle_16bit(graphics::temperature::value::minus_sign::coordinates, 0x0000); status_code != status::Status::OK) {
+                return status_code;
+            }
+        }
+
+        std::int16_t divisor {100};
+        for (auto digit_num {0U}; digit_num < 3; ++digit_num) {
+            const auto digit {static_cast<std::int16_t>(temperature_celsius / divisor)};
+            temperature_celsius = static_cast<std::int16_t>(temperature_celsius % divisor);
+            divisor /= 10;
+            if (auto status_code = display.draw_bicolor_16bit(graphics::temperature::value::digits::coordinates[digit_num], graphics::digits_20::digits[digit], graphics::digits_20::digit_color, graphics::digits_20::background_color); status_code != status::Status::OK) {
+                return status_code;
+            }
+        }
+
+        return status::Status::OK;
     }
 
     /** @} */
