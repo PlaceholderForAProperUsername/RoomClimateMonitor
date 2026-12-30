@@ -103,6 +103,18 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     status::Status _draw_thermometer_value(DisplayType& display, std::int32_t temperature_celsius);
 
+    /**
+     *
+     * @tparam DisplayType The type of the display.
+     * @param display The display object.
+     * @param pressure_hpa The atmospheric pressure in hPa.
+     * @return status::Status The status code
+     * @retval status::Status::OK The pressure was displayed successfully.
+     * @retval Other error codes may be propagated from draw_bicolor_16bit from the underlying display driver.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status _draw_pressure_value(DisplayType& display, std::uint32_t pressure_hpa);
+
 
     template <DisplayTypeConcept DisplayType>
     status::Status display_init(DisplayType& display) {
@@ -321,6 +333,18 @@ namespace app {
     }
 
     template <DisplayTypeConcept DisplayType>
+    status::Status display_pressure(DisplayType& display, std::uint32_t pressure_hpa) {
+        if (pressure_hpa > 1'100 || pressure_hpa < 900) { // typical values with generous error margin
+            return status::Status::ERROR_PARAM;
+        }
+        if (auto status_code = _draw_pressure_value(display, pressure_hpa); status_code != status::Status::OK) {
+            return status_code;
+        }
+
+        return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
     void _draw_thermometer(DisplayType& display) {
         auto outline_color = graphics::temperature::thermometer::outline::color;
         display.draw_monocolor_16bit(graphics::temperature::thermometer::outline::coordinates, graphics::temperature::thermometer::outline::graphics, outline_color);
@@ -463,6 +487,23 @@ namespace app {
             return status_code;
         }
 
+        return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status _draw_pressure_value(DisplayType& display, std::uint32_t pressure_hpa) {
+        auto divisor {1000U};
+        for (size_t digit_num {0U}; digit_num < graphics::pressure::value::digits::coordinates.size(); ++digit_num) {
+            const auto digit {pressure_hpa / divisor};
+            pressure_hpa = pressure_hpa % divisor;
+            divisor /= 10;
+            if (digit_num == 0 && digit == 0) {
+                continue; // skip leading zero
+            }
+            if (auto status_code = display.draw_bicolor_16bit(graphics::pressure::value::digits::coordinates[digit_num], graphics::digits_20::digits[digit], graphics::digits_20::digit_color, graphics::digits_20::background_color); status_code != status::Status::OK) {
+                return status_code;
+            }
+        }
         return status::Status::OK;
     }
 

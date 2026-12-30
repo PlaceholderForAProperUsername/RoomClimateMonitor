@@ -210,6 +210,19 @@ namespace app {
     template <DisplayTypeConcept DisplayType>
     status::Status display_temperature(DisplayType& display, std::int32_t temperature_celsius);
 
+    /**
+     *
+     * @tparam DisplayType The type of display to use.
+     * @param display The display to use.
+     * @param pressure_hpa The atmospheric pressure in hPa.
+     * @return status::Status The status code
+     * @retval status::Status::OK The pressure was displayed successfully.
+     * @retval status::Status::ERROR_PARAM An invalid pressure value was specified.
+     * @retval Other error codes may be propagated from draw_bicolor_16bit and draw_rectangle_16bit from the underlying display driver.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status display_pressure(DisplayType& display, std::uint32_t pressure_hpa);
+
     /** @} */
 }
 
