@@ -395,6 +395,27 @@ namespace graphics {
 
                 extern const std::array<std::uint8_t, 81> graphics;
             }
+
+            namespace pressure_value_blocks {
+                constexpr auto num_hours {5U}; // number of hours at which the pressure value history is displayed
+                constexpr std::array<size_t, num_hours> hours {24U, 12U, 6U, 3U, 1U};
+                constexpr std::array<std::uint16_t, num_hours> x {
+                    165U,       // 24 hours
+                    180U,       // 12 hours
+                    195U,       // 6 hours
+                    210U,       // 3 hours
+                    225U        // 1 hour
+                };
+                constexpr std::uint16_t y_zero {183U};
+                constexpr std::uint16_t y_offset_first_marking {5U}; // offset from y_zero to first marking
+                constexpr std::uint16_t y_offset_marking {7U}; // offset from previous marking to next marking (top to top)
+                constexpr std::uint16_t width {7U};
+                constexpr std::uint16_t height {5U};
+
+                constexpr std::uint16_t color_positive {0x0006};
+                constexpr std::uint16_t color_negative {0xA6F9};
+                constexpr std::uint16_t color_background {0x0000};
+            }
         }
         namespace value {
             namespace unit {

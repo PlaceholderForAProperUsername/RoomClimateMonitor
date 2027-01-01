@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <array>
 #include <span>
+#include <stdlib.h>
 
 #include "app.h"
 #include "graphics.h"
@@ -38,6 +39,8 @@ namespace app {
      * @addtogroup app
      * @{
      */
+
+    static bool update_pressure_history {false};
 
     /**
      * @brief Helper function for @see display_init to draw the thermometer.
@@ -104,6 +107,7 @@ namespace app {
     status::Status _draw_thermometer_value(DisplayType& display, std::int32_t temperature_celsius);
 
     /**
+     * @brief Draws the pressure value
      *
      * @tparam DisplayType The type of the display.
      * @param display The display object.
@@ -114,6 +118,19 @@ namespace app {
      */
     template <DisplayTypeConcept DisplayType>
     status::Status _draw_pressure_value(DisplayType& display, std::uint32_t pressure_hpa);
+
+    /**
+     * @brief Draws the pressure difference on the graph
+     *
+     * @tparam DisplayType The type of the display.
+     * @param display The display object.
+     * @param pressure_hpa The atmospheric pressure in hPa.
+     * @return status::Status The status code
+     * @retval status::Status::OK The pressure difference was displayed successfully.
+     * @retval Other error codes may be propagated from draw_rectangle_16bit from the underlying display driver.
+     */
+    template <DisplayTypeConcept DisplayType>
+    status::Status _draw_pressure_history(DisplayType& display, std::uint32_t pressure_hpa);
 
 
     template <DisplayTypeConcept DisplayType>
@@ -340,6 +357,11 @@ namespace app {
         if (auto status_code = _draw_pressure_value(display, pressure_hpa); status_code != status::Status::OK) {
             return status_code;
         }
+        // TODO: add interrupt to set update_pressure_history to true every hour
+        update_pressure_history = true;
+        if (auto status_code = _draw_pressure_history(display, pressure_hpa); status_code != status::Status::OK) {
+            return status_code;
+        }
 
         return status::Status::OK;
     }
@@ -504,6 +526,55 @@ namespace app {
                 return status_code;
             }
         }
+        return status::Status::OK;
+    }
+
+    template <DisplayTypeConcept DisplayType>
+    status::Status _draw_pressure_history(DisplayType& display, const std::uint32_t pressure_hpa) {
+        static std::array<std::uint32_t, 25> pressure_per_hour {};
+        if (update_pressure_history) {
+            // the rp2040 has no div/mod hardware instructions, therefore the entries of the array are moved instead of using a circular buffer
+            for (auto idx {pressure_per_hour.size() - 1}; idx > 0; --idx) {
+                pressure_per_hour[idx] = pressure_per_hour[idx - 1];
+            }
+            pressure_per_hour[0] = pressure_hpa;
+
+            update_pressure_history = false;
+        }
+        namespace press_blocks = graphics::pressure::graph::pressure_value_blocks;
+        for (auto i {0U}; i < press_blocks::num_hours; ++i) {
+            // check if history value exists
+            if (pressure_per_hour[press_blocks::hours[i]] == 0) {
+                continue;
+            }
+            const int pressure_difference {static_cast<int>(pressure_per_hour[press_blocks::hours[i]] - pressure_hpa)};
+            // slight difference in handling the positive and negative differences makes it easier to handle them in separate loops
+            for (auto press_diff {-6}; press_diff < 0; ++press_diff) {
+                std::uint16_t color;
+                if (pressure_difference <= press_diff) {
+                    color = press_blocks::color_negative;
+                } else {
+                    color = press_blocks::color_background;
+                }
+                const auto y {press_blocks::y_zero + press_blocks::y_offset_first_marking + (std::abs(press_diff + 1) * press_blocks::y_offset_marking)};
+                if (auto status_code = display.draw_rectangle_16bit(graphics::pressure::graph::pressure_value_blocks::x[i], y, press_blocks::width, press_blocks::height, color); status_code != status::Status::OK) {
+                    return status_code;
+                }
+            }
+            for (auto press_diff {1}; press_diff <= 6; ++press_diff) {
+                std::uint16_t color;
+                if (pressure_difference >= press_diff) {
+                    color = press_blocks::color_positive;
+                } else {
+                    color = press_blocks::color_background;
+                }
+                const auto y {press_blocks::y_zero - press_blocks::y_offset_first_marking - ((press_diff - 1) * press_blocks::y_offset_marking) - press_blocks::height};
+                if (auto status_code = display.draw_rectangle_16bit(graphics::pressure::graph::pressure_value_blocks::x[i], y, press_blocks::width, press_blocks::height, color); status_code != status::Status::OK) {
+                    return status_code;
+                }
+            }
+        }
+
         return status::Status::OK;
     }
 
