@@ -8,6 +8,6 @@ target_sources(${TARGET} PRIVATE
 
 target_include_directories(${TARGET} INTERFACE include)
 
-target_link_libraries(${TARGET} INTERFACE Graphics ST7789 Status)
+target_link_libraries(${TARGET} INTERFACE Graphics RP2040_Hardware_Timer ST7789 Status)
 
 add_subdirectory(src)

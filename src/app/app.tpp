@@ -32,6 +32,17 @@
 
 #include "app.h"
 #include "graphics.h"
+#include "rp2040/hardware/timer.h"
+
+// Setting to true to immediately starting the update process of the history, if set to false, alarm1 needs to be manually started
+static bool update_pressure_history {true};
+
+extern "C" {
+    inline void __attribute__((used)) TIMER_IRQ_1() {
+        update_pressure_history = true;
+        rp2040::hardware::timer::Timer::get_instance().clear_alarm<rp2040::hardware::timer::Alarms::alarm1>();
+    }
+}
 
 
 namespace app {
@@ -39,8 +50,6 @@ namespace app {
      * @addtogroup app
      * @{
      */
-
-    static bool update_pressure_history {false};
 
     /**
      * @brief Helper function for @see display_init to draw the thermometer.
@@ -357,8 +366,6 @@ namespace app {
         if (auto status_code = _draw_pressure_value(display, pressure_hpa); status_code != status::Status::OK) {
             return status_code;
         }
-        // TODO: add interrupt to set update_pressure_history to true every hour
-        update_pressure_history = true;
         if (auto status_code = _draw_pressure_history(display, pressure_hpa); status_code != status::Status::OK) {
             return status_code;
         }
@@ -540,6 +547,8 @@ namespace app {
             pressure_per_hour[0] = pressure_hpa;
 
             update_pressure_history = false;
+            constexpr std::uint32_t sec_per_hour {3'600U};
+            rp2040::hardware::timer::Timer::get_instance().set_alarm_s_32<rp2040::hardware::timer::Alarms::alarm1>(sec_per_hour);
         }
         namespace press_blocks = graphics::pressure::graph::pressure_value_blocks;
         for (auto i {0U}; i < press_blocks::num_hours; ++i) {
