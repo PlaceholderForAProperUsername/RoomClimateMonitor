@@ -109,6 +109,26 @@ namespace rp2040::hardware::timer {
          */
         status::Status busy_wait_ms_32(std::uint32_t delay_ms);
 
+        /**
+         * @brief Sets an alarm.
+         *
+         * @tparam alarm The alarm to be set.
+         * @param delay_s The delay in seconds after which the alarm triggers. A maximum of 4'000 seconds is allowed.
+         * @return status::Status The status code
+         * @retval status::Status::OK The function executed normally.
+         * @retval status::Status::ERROR_PARAM A higher wait time than 4'000 seconds was requested.
+         */
+        template <Alarms alarm>
+        status::Status set_alarm_s_32(std::uint32_t delay_s);
+
+        /**
+         * @brief Clears an alarm.
+         *
+         * @tparam alarm The alarm to be cleared.
+         */
+        template <Alarms alarm>
+        void clear_alarm();
+
     private:
         using Registers = TimerRegMap<base>;
 

@@ -30,6 +30,7 @@
 #include "rp2040/hardware/timer.h"
 #include "rp2040/hardware/watchdog.h"
 #include "rp2040/system/resets.h"
+#include "rp2040/system/nvic.h"
 
 namespace rp2040::hardware::timer {
     /**
@@ -107,6 +108,58 @@ namespace rp2040::hardware::timer {
         std::uint32_t delay_us {delay_ms * us_to_ms_factor};
         return this->busy_wait_us_32(delay_us);
     }
+
+    template<std::uintptr_t base>
+    template <Alarms alarm>
+    status::Status TimerType<base>::set_alarm_s_32(std::uint32_t delay_s) {
+        if (delay_s > 4'000) {
+            return status::Status::ERROR_PARAM;
+        }
+        // checks if timer is initialized, and returns an error if not, therefore put here
+        if (auto result = this->get_time_32bit(); result.has_value()) {
+            current_time = result.value();
+        } else {
+            return result.error();
+        }
+
+        Registers::IntE::template Alarm<alarm>::Bits::set(Registers::IntE::template Alarm<alarm>::Value::high);
+        switch (alarm) {
+            case Alarms::alarm0:
+                rp2040::system::nvic::NVIC::clear_pending<rp2040::system::nvic::Interrupts::timer_irq_0>();
+                rp2040::system::nvic::NVIC::enable_interrupt<rp2040::system::nvic::Interrupts::timer_irq_0>();
+                break;
+            case Alarms::alarm1:
+                rp2040::system::nvic::NVIC::clear_pending<rp2040::system::nvic::Interrupts::timer_irq_1>();
+                rp2040::system::nvic::NVIC::enable_interrupt<rp2040::system::nvic::Interrupts::timer_irq_1>();
+                break;
+            case Alarms::alarm2:
+                rp2040::system::nvic::NVIC::clear_pending<rp2040::system::nvic::Interrupts::timer_irq_2>();
+                rp2040::system::nvic::NVIC::enable_interrupt<rp2040::system::nvic::Interrupts::timer_irq_2>();
+                break;
+            case Alarms::alarm3:
+                rp2040::system::nvic::NVIC::clear_pending<rp2040::system::nvic::Interrupts::timer_irq_3>();
+                rp2040::system::nvic::NVIC::enable_interrupt<rp2040::system::nvic::Interrupts::timer_irq_3>();
+                break;
+            default:
+                return status::Status::ERROR_PARAM;
+        }
+
+        constexpr auto sec_to_us {1'000'000};
+        std::uint32_t current_time;
+        auto target {current_time + delay_s * sec_to_us};
+
+        using AlarmBit = Registers::template AlarmBase<alarm>::template Alarm<>;
+        AlarmBit::Bits::set(target);
+
+        return status::Status::OK;
+    }
+
+    template<std::uintptr_t base>
+    template <Alarms alarm>
+    void TimerType<base>::clear_alarm() {
+        Registers::IntR::template Alarm<alarm>::Bits::set_mask();
+    }
+
     /**@]*/
 }
 
