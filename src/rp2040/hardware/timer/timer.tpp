@@ -116,6 +116,7 @@ namespace rp2040::hardware::timer {
             return status::Status::ERROR_PARAM;
         }
         // checks if timer is initialized, and returns an error if not, therefore put here
+        std::uint32_t current_time;
         if (auto result = this->get_time_32bit(); result.has_value()) {
             current_time = result.value();
         } else {
@@ -145,7 +146,6 @@ namespace rp2040::hardware::timer {
         }
 
         constexpr auto sec_to_us {1'000'000};
-        std::uint32_t current_time;
         auto target {current_time + delay_s * sec_to_us};
 
         using AlarmBit = Registers::template AlarmBase<alarm>::template Alarm<>;
