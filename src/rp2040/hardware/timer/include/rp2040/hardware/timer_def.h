@@ -168,7 +168,7 @@ namespace rp2040::hardware::timer {
              *
              * @tparam alarm_time The time at which the alarm fires.
              */
-            template <std::uint32_t alarm_time>
+            template <std::uint32_t alarm_time = 0U>
             struct Alarm {
                 struct BitType {
                     using reg = alarm_reg; /**< @brief Alias for the register the bits belongs to. */
@@ -177,6 +177,9 @@ namespace rp2040::hardware::timer {
 
                     static constexpr T position = 0U; /**< @brief The position of the bit in the register. */
                     static constexpr T mask = (0xFFFFFFFFU << position); /**< @brief The mask of the bit used in bit operations. */
+
+                    static constexpr T min_value {0U};
+                    static constexpr T max_value {0xFFFFFFFFU};
 
                     /**
                      * @brief Value of the timer bits.
@@ -270,19 +273,13 @@ namespace rp2040::hardware::timer {
          *
          * @tparam offset Offset of the interrupt register from the timer base address.
          */
-        template <std::uint32_t offset>
+        template <std::uint32_t offset, typename AccessTag>
         struct InterruptBase {
-            static_assert(offset == Offset::intr || offset == Offset::inte || offset == Offset::intf || offset == Offset::ints, "Invalid offset for InterruptBase!");
+            static_assert((offset == Offset::intr && std::is_same_v<AccessTag, reg_access::access_tag::write_clear>)
+                || (offset == Offset::inte && std::is_same_v<AccessTag, reg_access::access_tag::read_write>)
+                || (offset == Offset::intf && std::is_same_v<AccessTag, reg_access::access_tag::read_write>)
+                || (offset == Offset::ints && std::is_same_v<AccessTag, reg_access::access_tag::read>), "Invalid offset for InterruptBase or wrong AccessTag for offset!");
             static constexpr std::uintptr_t addr = base + offset; /**< @brief Address of the interrupt register. */
-            using AccessTag = decltype([]() {
-                if constexpr (offset == Offset::intr) {
-                    return std::type_identity_t<reg_access::access_tag::write_clear>();
-                } else if constexpr ((offset == Offset::inte) || (offset == Offset::intf)) {
-                    return std::type_identity_t<reg_access::access_tag::read_write>();
-                } else {
-                    return std::type_identity_t<reg_access::access_tag::read>();
-                }
-            } ());
             using interrupt_reg = reg_access::Reg<addr, AccessTag, std::uint32_t>; /**< @brief The interrupt register. */
 
             /**
@@ -299,10 +296,10 @@ namespace rp2040::hardware::timer {
             };
         };
 
-        using IntR = InterruptBase<Offset::intr>; /**< @brief Raw interrupts register. */
-        using IntE = InterruptBase<Offset::inte>; /**< @brief Interrupt enable register. */
-        using IntF = InterruptBase<Offset::intf>; /**< @brief Interrupt force register. */
-        using IntS = InterruptBase<Offset::ints>; /**< @brief Interrupt status after masking & forcing register. */
+        using IntR = InterruptBase<Offset::intr, reg_access::access_tag::write_clear>; /**< @brief Raw interrupts register. */
+        using IntE = InterruptBase<Offset::inte, reg_access::access_tag::read_write>; /**< @brief Interrupt enable register. */
+        using IntF = InterruptBase<Offset::intf, reg_access::access_tag::read_write>; /**< @brief Interrupt force register. */
+        using IntS = InterruptBase<Offset::ints, reg_access::access_tag::read>; /**< @brief Interrupt status after masking & forcing register. */
     };
 
     /**@]*/
