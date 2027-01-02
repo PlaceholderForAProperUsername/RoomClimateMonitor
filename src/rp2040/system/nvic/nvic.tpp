@@ -33,13 +33,6 @@ namespace rp2040::system::nvic {
      * @addtogroup rp2040_nvic
      * @{
      */
-
-    template <std::uintptr_t base>
-    NvicType<base>& NvicType<base>::get_instance() {
-        static NvicType<base> instance;
-        return instance;
-    }
-
     template <std::uintptr_t base>
     template <Interrupts interrupt>
     void NvicType<base>::enable_interrupt() {

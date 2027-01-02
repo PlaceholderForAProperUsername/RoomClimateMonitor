@@ -43,12 +43,7 @@ namespace rp2040::system::nvic {
         static_assert(base == address::nvic, "Invalid base address for NVIC!");
 
     public:
-        /**
-         * @brief Getter function to get the Singleton instance.
-         *
-         * @return NvicType& The Singleton instance.
-         */
-        static NvicType& get_instance();
+        NvicType() = delete;
 
         /**
          * @brief Enables a specific interrupt.
@@ -59,7 +54,7 @@ namespace rp2040::system::nvic {
          * @tparam interrupt The interrupt to be enabled.
          */
         template <Interrupts interrupt>
-        void enable_interrupt();
+        static void enable_interrupt();
 
         /**
          * @brief Disables a specific interrupt.
@@ -67,7 +62,7 @@ namespace rp2040::system::nvic {
          * @tparam interrupt The interrupt to be disabled.
          */
         template <Interrupts interrupt>
-        void disable_interrupt();
+        static void disable_interrupt();
 
         /**
          * @brief Sets the status of an interrupt to pending.
@@ -75,7 +70,7 @@ namespace rp2040::system::nvic {
          * @tparam interrupt The interrupt which status is to be set to pending.
          */
         template <Interrupts interrupt>
-        void set_pending();
+        static void set_pending();
 
         /**
          * @brief Removes pending status from an interrupt.
@@ -83,7 +78,7 @@ namespace rp2040::system::nvic {
          * @tparam interrupt The interrupt for which the pending status is to be cleared.
          */
         template <Interrupts interrupt>
-        void clear_pending();
+        static void clear_pending();
 
         /**
          * @brief Sets the priority of an interrupt.
@@ -95,12 +90,10 @@ namespace rp2040::system::nvic {
          * @tparam priority The priority of the interrupt.
          */
         template <Interrupts interrupt, std::uint8_t priority>
-        void set_priority();
+        static void set_priority();
 
     private:
         using Registers = RegMap<base>;
-
-        NvicType() = default;
     };
 
     using NVIC = NvicType<address::nvic>; /**< @brief The NVIC controller. */
